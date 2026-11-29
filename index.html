@@ -17,7 +17,6 @@
             font-weight: 700;
         }
 
-        /* প্রিমিয়াম লোগো অ্যানিমেশন */
         @keyframes emergeSmooth {
             0% {
                 opacity: 0;
@@ -91,6 +90,28 @@
             pointer-events: none;
         }
 
+        /* নির্ভুল ফ্রিজ টুলবার ও টেবিল হেডার */
+        .freeze-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+        }
+
+        .freeze-table-wrap {
+            max-height: 65vh;
+            overflow: auto;
+            position: relative;
+        }
+
+        .freeze-table-wrap thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(15, 23, 42, 0.18);
+        }
+
         input[type="text"],
         input[type="number"],
         input[type="date"],
@@ -105,6 +126,8 @@
         @media print {
             aside, .no-print { display: none !important; }
             main { padding: 0 !important; background: #ffffff !important; }
+            .freeze-table-wrap { max-height: none !important; overflow: visible !important; }
+            .freeze-toolbar { position: static !important; box-shadow: none !important; }
         }
     </style>
 </head>
@@ -117,7 +140,6 @@
     <!-- বাম পাশের সাইডবার -->
     <aside class="w-full md:w-64 sidebar-soft-dark text-slate-100 flex-shrink-0 flex flex-col justify-between shadow-lg border-r border-slate-700/70 no-print">
         <div>
-            <!-- লোগো ও প্রতিষ্ঠানের নাম -->
             <div class="p-5 border-b border-slate-700/80">
                 <div class="flex items-center gap-3">
                     <div class="anim-emerge flex-shrink-0">
@@ -141,7 +163,6 @@
                 </div>
             </div>
 
-            <!-- সাইডবার মেনু -->
             <nav class="p-3 space-y-1 text-sm">
                 <button onclick="switchSection('stock-brand')" id="nav-stock-brand" class="w-full text-left px-4 py-2.5 rounded-lg sidebar-link-active flex items-center justify-between transition">
                     <span>১. ব্র্যান্ড পেইন্ট স্টক</span>
@@ -204,8 +225,8 @@
         <!-- টপ মেনু বার -->
         <div class="bg-gradient-to-r from-slate-900 via-[#1e293b] to-[#1e1b4b] text-white rounded-xl p-4 md:px-6 mb-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-sm border-b-2 border-[#e11d6b] no-print">
             <div>
-                <h1 id="mainHeaderTitle" class="text-xl md:text-2xl font-bold tracking-wide">সমন্বিত স্টক ও হিসাব ড্যাশবোর্ড</h1>
-                <p id="mainHeaderSubtitle" class="text-slate-300 text-xs md:text-sm">সার্চ ড্রপডাউন বক্সে ক্লিক করে বা লিখে যেকোনো কোম্পানি বেছে নিন</p>
+                <h1 id="mainHeaderTitle" class="text-xl md:text-2xl font-bold tracking-wide">১. ব্র্যান্ড পেইন্ট স্টক</h1>
+                <p id="mainHeaderSubtitle" class="text-slate-300 text-xs md:text-sm">শুধুমাত্র নির্বাচিত সেকশনের স্টক ও হিসাব এখানে দেখাবে</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button id="topNewBrandBtn" onclick="openNewBrandModal()" class="bg-slate-800 hover:bg-slate-700 border border-pink-400/50 text-pink-200 px-3.5 py-2 rounded-lg font-semibold text-sm shadow transition">
@@ -220,7 +241,7 @@
             </div>
         </div>
 
-        <!-- সার্চেবল কোম্পানি ড্রপডাউন বার (হার্ডওয়্যার সেকশনে গেলে লুকানো থাকবে) -->
+        <!-- সার্চেবল কোম্পানি ড্রপডাউন বার (শুধুমাত্র ব্র্যান্ড ও সিন্থেটিক স্টকে দেখাবে) -->
         <div id="companySearchBar" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-5 no-print">
             <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
@@ -278,33 +299,33 @@
             </div>
         </div>
 
-        <!-- সামারি কার্ড জোন -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6 no-print">
+        <!-- সামারি কার্ড জোন (শুধুমাত্র বর্তমান স্টক সেকশনের হিসাব দেখাবে) -->
+        <div id="summaryCardsZone" class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6 no-print">
             <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-4 border-t-[#2563eb] shadow-sm">
-                <p id="lblTotalIn" class="text-xs text-slate-600 font-semibold">মোট ক্রয় (পাত্র/পিস)</p>
+                <p id="lblTotalIn" class="text-xs text-slate-600 font-semibold">মোট ক্রয় (ব্র্যান্ড পেইন্ট)</p>
                 <h3 id="sumTotalIn" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-4 border-t-[#e11d6b] shadow-sm">
-                <p id="lblTotalSold" class="text-xs text-slate-600 font-semibold">মোট বিক্রয় (পাত্র/পিস)</p>
+                <p id="lblTotalSold" class="text-xs text-slate-600 font-semibold">মোট বিক্রয় (ব্র্যান্ড পেইন্ট)</p>
                 <h3 id="sumTotalSold" class="text-2xl font-bold text-[#be1258] mt-1">0</h3>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-4 border-t-[#2563eb] shadow-sm">
-                <p id="lblCurrentStock" class="text-xs text-slate-600 font-semibold">বর্তমান স্টক (পাত্র/পিস)</p>
+                <p id="lblCurrentStock" class="text-xs text-slate-600 font-semibold">বর্তমান স্টক (ব্র্যান্ড পেইন্ট)</p>
                 <h3 id="sumCurrentStock" class="text-2xl font-bold text-[#2563eb] mt-1">0</h3>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-4 border-t-[#e11d6b] shadow-sm">
-                <p class="text-xs text-slate-600 font-semibold">বর্তমান স্টক ভ্যালু (টাকা)</p>
+                <p id="lblStockValue" class="text-xs text-slate-600 font-semibold">বর্তমান স্টক ভ্যালু (টাকা)</p>
                 <h3 id="sumStockValue" class="text-2xl font-bold text-indigo-700 mt-1">৳ 0</h3>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-4 border-t-[#2563eb] shadow-sm col-span-2 lg:col-span-1">
-                <p class="text-xs text-slate-600 font-semibold">মোট নিট লাভ (Profit)</p>
+                <p id="lblTotalProfit" class="text-xs text-slate-600 font-semibold">মোট নিট লাভ (Profit)</p>
                 <h3 id="sumTotalProfit" class="text-2xl font-bold text-emerald-700 mt-1">৳ 0</h3>
             </div>
         </div>
 
         <!-- ==================== সেকশন ১: ব্র্যান্ড পেইন্ট স্টক ==================== -->
-        <section id="sec-stock-brand" class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-3 mb-4">
+        <section id="sec-stock-brand" class="bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div class="freeze-toolbar flex flex-col md:flex-row justify-between items-center gap-3 p-4 md:px-5 rounded-t-xl border-b border-slate-200">
                 <div class="flex flex-wrap gap-2 w-full md:w-auto">
                     <select id="filterBrand" onchange="selectCompany(this.value)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium bg-white text-slate-900">
                         <option value="ALL">সকল কোম্পানি</option>
@@ -334,42 +355,44 @@
                 <input type="text" id="searchBrand" onkeyup="resetPageAndRender()" placeholder="পণ্য, ধরন বা সাইজ লিখে খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full md:w-72 bg-white text-slate-900 focus:outline-none focus:border-[#e11d6b]">
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
-                <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
-                    <thead>
-                        <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">ব্র্যান্ড ও পণ্যের নাম</th>
-                            <th class="p-2.5 border border-slate-700 text-center">সাইজ</th>
-                            <th class="p-2.5 border border-slate-700 text-center">ধরন / ক্যাটাগরি</th>
-                            <th class="p-2.5 border border-slate-700 text-center">ক্রয়ের তারিখ</th>
-                            <th class="p-2.5 border border-slate-700 text-right">ক্রয় দর</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মোট ক্রয় (পিস)</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-slate-900">বিক্রয়ের তারিখ</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-slate-900">মোট বিক্রয়</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-slate-900">বিক্রয়মূল্য</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-[#1e1b4b]">লাভ / ক্ষতি</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-[#172554]">বর্তমান স্টক</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-[#311042]">স্টক ভ্যালু</th>
-                            <th class="p-2.5 border border-slate-700 text-center">খাতা</th>
-                        </tr>
-                    </thead>
-                    <tbody id="brandStockBody" class="divide-y divide-slate-200 bg-white"></tbody>
-                </table>
-            </div>
+            <div class="p-4 md:p-5">
+                <div class="freeze-table-wrap border border-slate-200 rounded-xl bg-white">
+                    <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-2.5 border border-slate-700 bg-slate-800">ব্র্যান্ড ও পণ্যের নাম</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">সাইজ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">ধরন / ক্যাটাগরি</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">ক্রয়ের তারিখ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">ক্রয় দর</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">মোট ক্রয় (পিস)</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-center">বিক্রয়ের তারিখ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-center">মোট বিক্রয়</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-right">বিক্রয়মূল্য</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#1e1b4b] text-right">লাভ / ক্ষতি</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#172554] text-center">বর্তমান স্টক</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#311042] text-right">স্টক ভ্যালু</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">খাতা</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brandStockBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
 
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mt-4 text-sm text-slate-600">
-                <div id="paginationInfo">মোট ০টি পণ্যের মধ্যে ০-০ দেখানো হচ্ছে</div>
-                <div class="flex items-center gap-2">
-                    <button onclick="changePage(-1)" id="prevPageBtn" class="px-3.5 py-1.5 bg-white border border-slate-300 text-slate-800 rounded-lg hover:bg-slate-100 disabled:opacity-40 font-medium">আগের পেজ</button>
-                    <span id="pageIndicator" class="font-semibold text-slate-900 px-2">পেজ ১</span>
-                    <button onclick="changePage(1)" id="nextPageBtn" class="px-3.5 py-1.5 bg-[#e11d6b] hover:bg-[#be1258] text-white rounded-lg disabled:opacity-40 font-medium">পরের পেজ</button>
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mt-4 text-sm text-slate-600">
+                    <div id="paginationInfo">মোট ০টি পণ্যের মধ্যে ০-০ দেখানো হচ্ছে</div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changePage(-1)" id="prevPageBtn" class="px-3.5 py-1.5 bg-white border border-slate-300 text-slate-800 rounded-lg hover:bg-slate-100 disabled:opacity-40 font-medium">আগের পেজ</button>
+                        <span id="pageIndicator" class="font-semibold text-slate-900 px-2">পেজ ১</span>
+                        <button onclick="changePage(1)" id="nextPageBtn" class="px-3.5 py-1.5 bg-[#e11d6b] hover:bg-[#be1258] text-white rounded-lg disabled:opacity-40 font-medium">পরের পেজ</button>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- ==================== সেকশন ২: সিন্থেটিক রং স্টক ==================== -->
-        <section id="sec-stock-syn" class="hidden bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-3 mb-4 bg-white p-3.5 rounded-xl border border-slate-200">
+        <section id="sec-stock-syn" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div class="freeze-toolbar flex flex-col md:flex-row justify-between items-center gap-3 p-4 md:px-5 rounded-t-xl border-b border-slate-200">
                 <div>
                     <h3 class="font-bold text-slate-900 text-base">সিন্থেটিক রং স্টক</h3>
                     <p class="text-xs text-slate-500">সিন্থেটিক রঙের ক্রয়, বিক্রয় ও স্টক হিসাব</p>
@@ -387,64 +410,68 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
-                <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
-                    <thead>
-                        <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">কোম্পানি ও সিন্থেটিক রঙের নাম</th>
-                            <th class="p-2.5 border border-slate-700 text-center">সাইজ</th>
-                            <th class="p-2.5 border border-slate-700 text-center">একক</th>
-                            <th class="p-2.5 border border-slate-700 text-center">ক্রয়ের তারিখ</th>
-                            <th class="p-2.5 border border-slate-700 text-right">ক্রয় দর</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মোট ক্রয়</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-slate-900">বিক্রয়ের তারিখ</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-slate-900">মোট বিক্রয়</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-slate-900">বিক্রয়মূল্য</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-[#1e1b4b]">লাভ / ক্ষতি</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-[#172554]">বর্তমান স্টক</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-[#311042]">স্টক ভ্যালু</th>
-                            <th class="p-2.5 border border-slate-700 text-center">খাতা</th>
-                        </tr>
-                    </thead>
-                    <tbody id="syntheticStockBody" class="divide-y divide-slate-200 bg-white"></tbody>
-                </table>
+            <div class="p-4 md:p-5">
+                <div class="freeze-table-wrap border border-slate-200 rounded-xl bg-white">
+                    <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-2.5 border border-slate-700 bg-slate-800">কোম্পানি ও সিন্থেটিক রঙের নাম</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">সাইজ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">একক</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">ক্রয়ের তারিখ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">ক্রয় দর</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">মোট ক্রয়</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-center">বিক্রয়ের তারিখ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-center">মোট বিক্রয়</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-right">বিক্রয়মূল্য</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#1e1b4b] text-right">লাভ / ক্ষতি</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#172554] text-center">বর্তমান স্টক</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#311042] text-right">স্টক ভ্যালু</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">খাতা</th>
+                            </tr>
+                        </thead>
+                        <tbody id="syntheticStockBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- ==================== সেকশন ৩: হার্ডওয়্যার মালামাল স্টক ==================== -->
-        <section id="sec-stock-hw" class="hidden bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-3 mb-4 bg-white p-3.5 rounded-xl border border-slate-200">
+        <section id="sec-stock-hw" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div class="freeze-toolbar flex flex-col md:flex-row justify-between items-center gap-3 p-4 md:px-5 rounded-t-xl border-b border-slate-200">
                 <div>
                     <h3 class="font-bold text-slate-900 text-base">হার্ডওয়্যার মালামাল স্টক</h3>
-                    <p class="text-xs text-slate-500">হার্ডওয়্যার মালামালের ক্রয়, বিক্রয় ও স্টক হিসাব</p>
+                    <p class="text-xs text-slate-500">আপনার লেখা যেকোনো একক (কেজি, গ্রাম, মিলি, লিটার, রোল, পিস ইত্যাদি) অনুযায়ী প্রতিটি পণ্যের আলাদা স্টক ও খাতা</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <input type="text" id="searchHardware" onkeyup="renderHardwareTable()" placeholder="হার্ডওয়্যার মালামাল খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-900">
+                    <input type="text" id="searchHardware" onkeyup="renderHardwareTable()" placeholder="হার্ডওয়্যার মালামাল বা একক লিখে খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-900">
                     <button onclick="openPurchase('HARDWARE')" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm transition">+ হার্ডওয়্যার ক্রয়</button>
                     <button onclick="openSale('HARDWARE')" class="bg-[#e11d6b] hover:bg-[#be1258] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm transition">+ হার্ডওয়্যার বিক্রয়</button>
                 </div>
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
-                <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
-                    <thead>
-                        <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">হার্ডওয়্যার মালামালের নাম</th>
-                            <th class="p-2.5 border border-slate-700 text-center">একক</th>
-                            <th class="p-2.5 border border-slate-700 text-center">ক্রয়ের তারিখ</th>
-                            <th class="p-2.5 border border-slate-700 text-right">ক্রয় দর</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মোট ক্রয়</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-slate-900">বিক্রয়ের তারিখ</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-slate-900">মোট বিক্রয়</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-slate-900">বিক্রয়মূল্য</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-[#1e1b4b]">লাভ / ক্ষতি</th>
-                            <th class="p-2.5 border border-slate-700 text-center bg-[#172554]">বর্তমান স্টক</th>
-                            <th class="p-2.5 border border-slate-700 text-right bg-[#311042]">স্টক ভ্যালু</th>
-                            <th class="p-2.5 border border-slate-700 text-center">খাতা</th>
-                        </tr>
-                    </thead>
-                    <tbody id="hardwareStockBody" class="divide-y divide-slate-200 bg-white"></tbody>
-                </table>
+            <div class="p-4 md:p-5">
+                <div class="freeze-table-wrap border border-slate-200 rounded-xl bg-white">
+                    <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-2.5 border border-slate-700 bg-slate-800">হার্ডওয়্যার মালামালের নাম</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">একক</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">ক্রয়ের তারিখ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">ক্রয় দর</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">মোট ক্রয়</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-center">বিক্রয়ের তারিখ</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-center">মোট বিক্রয়</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-900 text-right">বিক্রয়মূল্য</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#1e1b4b] text-right">লাভ / ক্ষতি</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#172554] text-center">বর্তমান স্টক</th>
+                                <th class="p-2.5 border border-slate-700 bg-[#311042] text-right">স্টক ভ্যালু</th>
+                                <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">খাতা</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hardwareStockBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -458,15 +485,15 @@
                 <input type="number" id="compAmount" required min="0" step="any" placeholder="বিল / চার্জ (টাকা) *" class="border border-slate-300 rounded-lg p-2 bg-white">
                 <button type="submit" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold rounded-lg p-2">+ কম্পোজ এন্ট্রি যোগ</button>
             </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
                     <thead>
                         <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">তারিখ</th>
-                            <th class="p-2.5 border border-slate-700">গ্রাহকের নাম</th>
-                            <th class="p-2.5 border border-slate-700">কাজের বিবরণ</th>
-                            <th class="p-2.5 border border-slate-700 text-right">চার্জ (টাকা)</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মুছুন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">তারিখ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">গ্রাহকের নাম</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">কাজের বিবরণ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">চার্জ (টাকা)</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">মুছুন</th>
                         </tr>
                     </thead>
                     <tbody id="composeBody" class="divide-y divide-slate-200"></tbody>
@@ -474,30 +501,63 @@
             </div>
         </section>
 
-        <!-- ==================== সেকশন ৫: ব্যাংক ও চেক লেনদেন ==================== -->
+        <!-- ==================== সেকশন ৫: ব্যাংক ও চেক লেনদেন (ঋণ নিয়ম + মাইনাস ব্লক) ==================== -->
         <section id="sec-bank-cheque" class="hidden bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-900 text-base mb-4">ব্যাংক ও চেক লেনদেন</h3>
-            <form onsubmit="addBankEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-5 text-sm">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">ব্যাংক ও চেক লেনদেন ও ব্যাংক লেজার</h3>
+                    <p class="text-xs text-slate-500">
+                        সাধারণ ব্যাংকে ব্যালেন্সের চেয়ে বেশি উত্তোলন দিলে (মাইনাস হলে) <b>ফলস এন্ট্রি / ইরর</b> দেখাবে। কিন্তু <b>ঋণ / লোন অ্যাকাউন্ট</b> (ব্যাংক, এনজিও বা অন্য প্রতিষ্ঠান) হলে মাইনাস/ঋণ সমন্বয় অনুমোদিত।
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="bankLedgerFilter" class="text-xs font-bold text-slate-700">ব্যাংক লেজার দেখুন:</label>
+                    <select id="bankLedgerFilter" onchange="renderBankSection()" class="border-2 border-[#2563eb] rounded-lg px-3 py-1.5 text-sm font-bold bg-white text-slate-900">
+                        <option value="ALL">সকল ব্যাংক (সব লেজার)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ব্যাংক সামারি কার্ডসমূহ -->
+            <div id="bankSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 text-sm"></div>
+
+            <!-- ইরর / ফলস এন্ট্রি সতর্কবার্তা বক্স -->
+            <div id="bankErrorAlert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border-2 border-[#e11d6b] text-[#be1258] text-xs sm:text-sm font-bold flex items-start justify-between gap-3">
+                <span id="bankErrorText"></span>
+                <button type="button" onclick="clearBankError()" class="px-2.5 py-0.5 rounded bg-[#e11d6b] text-white text-xs font-bold whitespace-nowrap">ঠিক আছে</button>
+            </div>
+
+            <!-- ব্যাংক পোস্টিং ফর্ম -->
+            <form onsubmit="addBankEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 mb-5 text-sm">
                 <input type="date" id="bankDate" required class="border border-slate-300 rounded-lg p-2 bg-white">
-                <input type="text" id="bankName" required placeholder="ব্যাংকের নাম *" class="border border-slate-300 rounded-lg p-2 bg-white">
-                <input type="text" id="bankChequeNo" placeholder="চেক নম্বর (ঐচ্ছিক)" class="border border-slate-300 rounded-lg p-2 bg-white">
-                <select id="bankFlow" class="border border-slate-300 rounded-lg p-2 bg-white">
-                    <option value="DEPOSIT">জমা (Deposit)</option>
-                    <option value="WITHDRAW">উত্তোলন / চেক প্রদান (Withdraw)</option>
+                <input type="text" id="bankName" list="savedBanksList" oninput="syncAccountTypeFromName()" required placeholder="ব্যাংক / এনজিও / প্রতিষ্ঠানের নাম *" class="border-2 border-[#2563eb] rounded-lg p-2 bg-white font-semibold lg:col-span-2">
+                <datalist id="savedBanksList"></datalist>
+                <select id="bankAccountKind" class="border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                    <option value="NORMAL">সাধারণ ব্যাংক অ্যাকাউন্ট</option>
+                    <option value="LOAN">ঋণ / লোন অ্যাকাউন্ট (ব্যাংক / এনজিও / প্রতিষ্ঠান)</option>
                 </select>
-                <input type="number" id="bankAmount" required min="0" step="any" placeholder="টাকার পরিমাণ *" class="border border-slate-300 rounded-lg p-2 bg-white">
-                <button type="submit" class="bg-[#e11d6b] hover:bg-[#be1258] text-white font-bold rounded-lg p-2">+ লেনদেন যোগ</button>
+                <input type="text" id="bankChequeNo" placeholder="চেক নম্বর / বিবরণ" class="border border-slate-300 rounded-lg p-2 bg-white">
+                <select id="bankFlow" class="border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                    <option value="DEPOSIT">জমা / ক্রেডিট (Deposit)</option>
+                    <option value="WITHDRAW">উত্তোলন / ডেবিট (Withdraw)</option>
+                </select>
+                <input type="number" id="bankAmount" required min="0.01" step="any" placeholder="টাকা *" class="border border-slate-300 rounded-lg p-2 bg-white">
+                <button type="submit" class="bg-[#e11d6b] hover:bg-[#be1258] text-white font-bold rounded-lg p-2 lg:col-span-7">+ লেনদেন পোস্টিং করুন</button>
             </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+
+            <!-- ব্যাংক লেজার টেবিল -->
+            <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
                     <thead>
                         <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">তারিখ</th>
-                            <th class="p-2.5 border border-slate-700">ব্যাংক</th>
-                            <th class="p-2.5 border border-slate-700">চেক নম্বর</th>
-                            <th class="p-2.5 border border-slate-700 text-center">ধরন</th>
-                            <th class="p-2.5 border border-slate-700 text-right">পরিমাণ</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মুছুন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">তারিখ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">ব্যাংক / ঋণ অ্যাকাউন্ট</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">হিসাবের ধরন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">চেক নম্বর / বিবরণ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">জমা / ক্রেডিট (৳)</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">উত্তোলন / ডেবিট (৳)</th>
+                            <th class="p-2.5 border border-slate-700 bg-[#172554] text-right">ব্যালেন্স (৳)</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">অ্যাকশন</th>
                         </tr>
                     </thead>
                     <tbody id="bankBody" class="divide-y divide-slate-200"></tbody>
@@ -518,16 +578,16 @@
                 <input type="number" id="memoTotal" required min="0" step="any" placeholder="মোট টাকা *" class="border border-slate-300 rounded-lg p-2 bg-white">
                 <button type="submit" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold rounded-lg p-2">+ ক্যাশ মেমো তৈরি</button>
             </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
                     <thead>
                         <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">মেমো নং</th>
-                            <th class="p-2.5 border border-slate-700">তারিখ</th>
-                            <th class="p-2.5 border border-slate-700">ক্রেতা</th>
-                            <th class="p-2.5 border border-slate-700">বিবরণ</th>
-                            <th class="p-2.5 border border-slate-700 text-right">মোট টাকা</th>
-                            <th class="p-2.5 border border-slate-700 text-center no-print">মুছুন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">মেমো নং</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">তারিখ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">ক্রেতা</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">বিবরণ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">মোট টাকা</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center no-print">মুছুন</th>
                         </tr>
                     </thead>
                     <tbody id="memoBody" class="divide-y divide-slate-200"></tbody>
@@ -541,14 +601,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div>
                     <h4 class="font-bold text-[#2563eb] text-sm mb-2">ক্রয় রিপোর্ট (Purchases)</h4>
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs bg-white">
                             <thead>
                                 <tr class="bg-slate-800 text-white">
-                                    <th class="p-2 border border-slate-700">তারিখ</th>
-                                    <th class="p-2 border border-slate-700">বিবরণ / পণ্য</th>
-                                    <th class="p-2 border border-slate-700 text-center">পরিমাণ</th>
-                                    <th class="p-2 border border-slate-700 text-right">মোট ক্রয়</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800">তারিখ</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800">বিবরণ / পণ্য</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800 text-center">পরিমাণ</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800 text-right">মোট ক্রয়</th>
                                 </tr>
                             </thead>
                             <tbody id="tradePurchaseBody" class="divide-y divide-slate-200"></tbody>
@@ -557,14 +617,14 @@
                 </div>
                 <div>
                     <h4 class="font-bold text-[#e11d6b] text-sm mb-2">বিক্রয় রিপোর্ট (Sales)</h4>
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs bg-white">
                             <thead>
                                 <tr class="bg-slate-800 text-white">
-                                    <th class="p-2 border border-slate-700">তারিখ</th>
-                                    <th class="p-2 border border-slate-700">বিবরণ / পণ্য</th>
-                                    <th class="p-2 border border-slate-700 text-center">পরিমাণ</th>
-                                    <th class="p-2 border border-slate-700 text-right">মোট বিক্রয়</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800">তারিখ</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800">বিবরণ / পণ্য</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800 text-center">পরিমাণ</th>
+                                    <th class="p-2 border border-slate-700 bg-slate-800 text-right">মোট বিক্রয়</th>
                                 </tr>
                             </thead>
                             <tbody id="tradeSalesBody" class="divide-y divide-slate-200"></tbody>
@@ -587,15 +647,15 @@
                 <input type="number" id="partyAmount" required min="0" step="any" placeholder="টাকা *" class="border border-slate-300 rounded-lg p-2 bg-white">
                 <button type="submit" class="bg-[#e11d6b] hover:bg-[#be1258] text-white font-bold rounded-lg p-2">+ খতিয়ান এন্ট্রি</button>
             </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
                     <thead>
                         <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">তারিখ</th>
-                            <th class="p-2.5 border border-slate-700">পার্টি / ডিলার</th>
-                            <th class="p-2.5 border border-slate-700 text-center">ধরন</th>
-                            <th class="p-2.5 border border-slate-700 text-right">টাকা</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মুছুন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">তারিখ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">পার্টি / ডিলার</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">ধরন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">টাকা</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">মুছুন</th>
                         </tr>
                     </thead>
                     <tbody id="partyBody" class="divide-y divide-slate-200"></tbody>
@@ -612,14 +672,14 @@
                 <input type="number" id="expAmount" required min="0" step="any" placeholder="খরচের টাকা *" class="border border-slate-300 rounded-lg p-2 bg-white">
                 <button type="submit" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold rounded-lg p-2">+ খরচ যোগ করুন</button>
             </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
                     <thead>
                         <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">তারিখ</th>
-                            <th class="p-2.5 border border-slate-700">খরচের বিবরণ</th>
-                            <th class="p-2.5 border border-slate-700 text-right">টাকা</th>
-                            <th class="p-2.5 border border-slate-700 text-center">মুছুন</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">তারিখ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">খরচের বিবরণ</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">টাকা</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-center">মুছুন</th>
                         </tr>
                     </thead>
                     <tbody id="expenseBody" class="divide-y divide-slate-200"></tbody>
@@ -640,13 +700,13 @@
 
         <section id="sec-trial-balance" class="hidden bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm">
             <h3 class="font-bold text-slate-900 text-base mb-4">ট্রায়াল ব্যালেন্স</h3>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="freeze-table-wrap border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs md:text-sm bg-white">
                     <thead>
                         <tr class="bg-slate-800 text-white">
-                            <th class="p-2.5 border border-slate-700">হিসাবের খাত</th>
-                            <th class="p-2.5 border border-slate-700 text-right">ডেবিট (৳)</th>
-                            <th class="p-2.5 border border-slate-700 text-right">ক্রেডিট (৳)</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800">হিসাবের খাত</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">ডেবিট (৳)</th>
+                            <th class="p-2.5 border border-slate-700 bg-slate-800 text-right">ক্রেডিট (৳)</th>
                         </tr>
                     </thead>
                     <tbody id="trialBalanceBody" class="divide-y divide-slate-200"></tbody>
@@ -705,7 +765,6 @@
                 <select id="pBrand" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900 font-medium"></select>
             </div>
 
-            <!-- ব্র্যান্ড পেইন্ট ফিল্ড: সাইজ + ধরন/ক্যাটাগরি + পণ্যের নাম -->
             <div id="pBrandFields" class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -735,9 +794,8 @@
                 </div>
             </div>
 
-            <!-- সিন্থেটিক ও হার্ডওয়্যার ফিল্ড -->
             <div id="pCustomItemFields" class="hidden space-y-3">
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label id="pCustomNameLabel" class="block font-semibold mb-1">হার্ডওয়্যার মালামালের নাম *</label>
                         <input type="text" id="pCustomName" autocomplete="off" placeholder="হার্ডওয়্যার মালামালের নাম লিখুন..." class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
@@ -753,10 +811,13 @@
                         </select>
                     </div>
                     <div id="pUnitWrap">
-                        <label id="pUnitLabel" class="block font-semibold mb-1">একক *</label>
-                        <input type="text" id="pUnit" autocomplete="off" placeholder="একক লিখুন..." class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                        <label id="pUnitLabel" class="block font-semibold mb-1">একক (যেকোনো একক লিখুন) *</label>
+                        <input type="text" id="pUnit" autocomplete="off" placeholder="যেকোনো একক লিখুন (যেমন: কেজি, গ্রাম, মিলি, রোল, পিস)..." class="w-full border-2 border-[#2563eb] rounded-lg p-2 bg-white text-slate-900 font-semibold">
                     </div>
                 </div>
+                <p id="pUnitHint" class="hidden text-[11px] text-[#2563eb] font-semibold bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-100">
+                    এককের ঘরে আপনি নিজের প্রয়োজনমতো যেকোনো একক লিখতে পারবেন—কোনো বাধা নেই। যে একক লিখবেন, সেই এককেই হিসাব থাকবে।
+                </p>
             </div>
 
             <div class="grid grid-cols-3 gap-3">
@@ -765,11 +826,11 @@
                     <input type="date" id="pDate" required class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
                 </div>
                 <div>
-                    <label class="block font-semibold mb-1">পরিমাণ *</label>
-                    <input type="number" id="pQty" required min="0.1" step="any" placeholder="পরিমাণ" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                    <label id="pQtyLabel" class="block font-semibold mb-1">পরিমাণ *</label>
+                    <input type="number" id="pQty" required min="0.0001" step="any" placeholder="পরিমাণ" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
                 </div>
                 <div>
-                    <label class="block font-semibold mb-1">ক্রয় দর *</label>
+                    <label id="pRateLabel" class="block font-semibold mb-1">ক্রয় দর *</label>
                     <input type="number" id="pRate" required min="0" step="any" placeholder="দর (টাকা)" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
                 </div>
             </div>
@@ -829,17 +890,17 @@
                 <p id="sStockHint" class="text-[#be1258] font-semibold mt-0.5"></p>
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                     <label class="block font-semibold mb-1">বিক্রয়ের তারিখ *</label>
                     <input type="date" id="sDate" required class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
                 </div>
                 <div>
-                    <label class="block font-semibold mb-1">বিক্রয় পরিমাণ *</label>
-                    <input type="number" id="sQty" required min="0.1" step="any" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                    <label id="sQtyLabel" class="block font-semibold mb-1">বিক্রয় পরিমাণ *</label>
+                    <input type="number" id="sQty" required min="0.0001" step="any" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
                 </div>
                 <div>
-                    <label class="block font-semibold mb-1">বিক্রয় দর *</label>
+                    <label id="sRateLabel" class="block font-semibold mb-1">বিক্রয় দর *</label>
                     <input type="number" id="sRate" required min="0" step="any" placeholder="দর (টাকা)" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
                 </div>
             </div>
@@ -854,7 +915,7 @@
 
 <!-- মডাল ৩: পণ্য খাতা -->
 <div id="ledgerModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center border-b pb-3 mb-4">
             <div>
                 <h3 id="lModalTitle" class="text-lg font-bold text-slate-900">পণ্যের খাতা</h3>
@@ -872,6 +933,7 @@
                     <thead>
                         <tr class="bg-slate-800 text-white">
                             <th class="p-2 border border-slate-700">তারিখ</th>
+                            <th class="p-2 border border-slate-700">পণ্য ও বিবরণ</th>
                             <th class="p-2 border border-slate-700 text-center">পরিমাণ</th>
                             <th class="p-2 border border-slate-700 text-right">ক্রয় দর</th>
                             <th class="p-2 border border-slate-700 text-right">মোট ক্রয়</th>
@@ -890,7 +952,8 @@
                     <thead>
                         <tr class="bg-slate-800 text-white">
                             <th class="p-2 border border-slate-700">তারিখ</th>
-                            <th class="p-2 border border-slate-700 text-center">পরিমাণ</th>
+                            <th class="p-2 border border-slate-700">পণ্য ও বিবরণ</th>
+                            <th class="p-2 border border-slate-700 text-center">বিক্রয় পরিমাণ</th>
                             <th class="p-2 border border-slate-700 text-right">ক্রয় দর</th>
                             <th class="p-2 border border-slate-700 text-right">বিক্রয় দর</th>
                             <th class="p-2 border border-slate-700 text-right">বিক্রয়মূল্য</th>
@@ -909,9 +972,9 @@
     </div>
 </div>
 
-<!-- মডাল ৪: এন্ট্রি এডিট -->
+<!-- মডাল ৪: স্টক এন্ট্রি এডিট -->
 <div id="editEntryModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border-2 border-[#2563eb]">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#2563eb] max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center border-b pb-3 mb-4">
             <h3 id="editModalTitle" class="text-lg font-bold text-slate-900">এন্ট্রি এডিট করুন</h3>
             <button onclick="closeModal('editEntryModal')" class="text-slate-500 hover:text-[#e11d6b] font-bold text-xl">&times;</button>
@@ -919,14 +982,90 @@
         <form onsubmit="handleSaveEditEntry(event)" class="space-y-3 text-sm">
             <input type="hidden" id="editKind">
             <input type="hidden" id="editId">
-            <div>
-                <label class="block font-semibold mb-1">তারিখ *</label>
-                <input type="date" id="editDate" required class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+            <input type="hidden" id="editItemType">
+
+            <div id="editBrandFields" class="hidden space-y-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div>
+                    <label class="block font-semibold mb-1">কোম্পানি *</label>
+                    <select id="editBrand" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900 font-medium"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">ধরন / ক্যাটাগরি *</label>
+                        <select id="editPaintCategory" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                            <option value="সিলার">সিলার</option>
+                            <option value="ডিসটেম্পার">ডিসটেম্পার</option>
+                            <option value="প্লাস্টিক পেইন্ট">প্লাস্টিক পেইন্ট</option>
+                            <option value="ওয়েদার কোট">ওয়েদার কোট</option>
+                            <option value="আদার প্রোডাক্ট">আদার প্রোডাক্ট</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">সাইজ *</label>
+                        <select id="editBrandSize" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                            <option value="D (18L)">D - ড্রাম (18L)</option>
+                            <option value="G (3.6L)">G - গ্যালন (3.6L)</option>
+                            <option value="L (914ml)">L - লিটার (914ml)</option>
+                            <option value="HL (200ml)">HL - হাফ লিটার (200ml)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">পণ্যের নাম / শেড *</label>
+                    <input type="text" id="editSubName" class="w-full border-2 border-[#2563eb] rounded-lg p-2 bg-white text-slate-900" placeholder="পণ্যের নাম লিখুন...">
+                </div>
             </div>
-            <div>
-                <label class="block font-semibold mb-1">পরিমাণ *</label>
-                <input type="number" id="editQty" required min="0.1" step="any" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+
+            <div id="editSynFields" class="hidden space-y-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div>
+                    <label class="block font-semibold mb-1">কোম্পানি *</label>
+                    <select id="editSynBrand" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900 font-medium"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">সিন্থেটিক রঙের নাম *</label>
+                        <input type="text" id="editSynName" class="w-full border-2 border-[#2563eb] rounded-lg p-2 bg-white text-slate-900" placeholder="রঙের নাম লিখুন...">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">সিন্থেটিক সাইজ *</label>
+                        <select id="editSynSize" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                            <option value="গ্যালন (3.6 লিটার)">গ্যালন (3.6 লিটার)</option>
+                            <option value="লিটার (0.91 লিটার)">লিটার (0.91 লিটার)</option>
+                            <option value="পাউন্ড (0.400 লিটার)">পাউন্ড (0.400 লিটার)</option>
+                            <option value="হাফ পাউন্ড (0.200 লিটার)">হাফ পাউন্ড (0.200 লিটার)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">একক *</label>
+                    <input type="text" id="editSynUnit" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900" placeholder="যেমন: পিস, বক্স...">
+                </div>
             </div>
+
+            <div id="editHwFields" class="hidden space-y-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">হার্ডওয়্যার মালামালের নাম *</label>
+                        <input type="text" id="editHwName" class="w-full border-2 border-[#2563eb] rounded-lg p-2 bg-white text-slate-900" placeholder="মালামালের নাম লিখুন...">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">একক (যেকোনো একক লিখুন) *</label>
+                        <input type="text" id="editHwUnit" class="w-full border-2 border-[#2563eb] rounded-lg p-2 bg-white text-slate-900" placeholder="যেমন: কেজি, গ্রাম, মিলি, রোল, পিস...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold mb-1">তারিখ *</label>
+                    <input type="date" id="editDate" required class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
+                </div>
+                <div>
+                    <label id="editQtyLabel" class="block font-semibold mb-1">পরিমাণ *</label>
+                    <input type="number" id="editQty" required min="0.0001" step="any" class="w-full border-2 border-[#e11d6b] rounded-lg p-2 bg-white text-slate-900 font-bold">
+                </div>
+            </div>
+
             <div id="editBuyRateWrap" class="hidden">
                 <label class="block font-semibold mb-1">ক্রয় দর *</label>
                 <input type="number" id="editBuyRate" min="0" step="any" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
@@ -935,6 +1074,7 @@
                 <label class="block font-semibold mb-1">বিক্রয় দর *</label>
                 <input type="number" id="editSellRate" min="0" step="any" class="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-900">
             </div>
+
             <div class="flex justify-end gap-2 pt-3 border-t">
                 <button type="button" onclick="closeModal('editEntryModal')" class="px-4 py-2 bg-white border border-slate-300 text-slate-800 rounded-lg font-medium">বাতিল</button>
                 <button type="submit" class="px-5 py-2 bg-[#e11d6b] hover:bg-[#be1258] text-white rounded-lg font-semibold shadow">আপডেট সংরক্ষণ</button>
@@ -943,10 +1083,59 @@
     </div>
 </div>
 
+<!-- মডাল ৫: ব্যাংক লেনদেন এডিট -->
+<div id="editBankModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border-2 border-[#2563eb]">
+        <div class="flex justify-between items-center border-b pb-3 mb-4">
+            <h3 class="text-lg font-bold text-slate-900">ব্যাংক লেনদেন এডিট করুন</h3>
+            <button onclick="closeModal('editBankModal')" class="text-slate-500 hover:text-[#e11d6b] font-bold text-xl">&times;</button>
+        </div>
+        <form onsubmit="handleSaveBankEdit(event)" class="space-y-3 text-sm">
+            <input type="hidden" id="editBankId">
+            <div>
+                <label class="block font-semibold mb-1">তারিখ *</label>
+                <input type="date" id="editBankDate" required class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+                <label class="block font-semibold mb-1">ব্যাংক / ঋণ অ্যাকাউন্টের নাম *</label>
+                <input type="text" id="editBankName" list="savedBanksList" required class="w-full border-2 border-[#2563eb] rounded-lg p-2 bg-white font-semibold">
+            </div>
+            <div>
+                <label class="block font-semibold mb-1">হিসাবের ধরন *</label>
+                <select id="editBankAccountKind" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                    <option value="NORMAL">সাধারণ ব্যাংক অ্যাকাউন্ট</option>
+                    <option value="LOAN">ঋণ / লোন অ্যাকাউন্ট (ব্যাংক / এনজিও / প্রতিষ্ঠান)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-semibold mb-1">চেক নম্বর / বিবরণ</label>
+                <input type="text" id="editBankChequeNo" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold mb-1">ধরন *</label>
+                    <select id="editBankFlow" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                        <option value="DEPOSIT">জমা / ক্রেডিট</option>
+                        <option value="WITHDRAW">উত্তোলন / ডেবিট</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">টাকার পরিমাণ *</label>
+                    <input type="number" id="editBankAmount" required min="0.01" step="any" class="w-full border-2 border-[#e11d6b] rounded-lg p-2 bg-white font-bold">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t">
+                <button type="button" onclick="closeModal('editBankModal')" class="px-4 py-2 bg-white border border-slate-300 text-slate-800 rounded-lg font-medium">বাতিল</button>
+                <button type="submit" class="px-5 py-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-lg font-semibold shadow">আপডেট করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     const SUPABASE_URL = "https://wczjbxcnuimbsurdqcei.supabase.co";
     const SUPABASE_KEY = "sb_publishable_mfKqNKrIhGduIq-rWcwEcA_2CChskE3";
-    const STORAGE_KEY = "humayun_traders_full_zero_v7";
+    const STORAGE_KEY = "humayun_traders_full_zero_v12";
 
     let supabaseClient = null;
     try {
@@ -981,12 +1170,48 @@
     const todayStr = () => new Date().toISOString().split("T")[0];
     const formatMoney = (n) => "৳ " + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
+    function formatQtyExact(qty, unitStr) {
+        const n = Number(qty || 0);
+        const cleanNum = Number(n.toFixed(4));
+        return unitStr ? `${cleanNum} ${unitStr}` : `${cleanNum}`;
+    }
+
+    // নামের মধ্যে ঋণ বা লোন শব্দ থাকলে স্বয়ংক্রিয়ভাবে ঋণ অ্যাকাউন্ট হিসেবে চিহ্নিত করবে
+    function isLoanAccountNameOrKind(name, kind) {
+        if (kind === "LOAN") return true;
+        const lower = (name || "").toLowerCase();
+        return lower.includes("ঋণ") || lower.includes("লোন") || lower.includes("loan");
+    }
+
+    function syncAccountTypeFromName() {
+        const name = document.getElementById("bankName").value || "";
+        const sel = document.getElementById("bankAccountKind");
+        if (isLoanAccountNameOrKind(name, "NORMAL")) {
+            sel.value = "LOAN";
+        }
+    }
+
+    function showBankError(msg) {
+        const box = document.getElementById("bankErrorAlert");
+        const txt = document.getElementById("bankErrorText");
+        if (box && txt) {
+            txt.textContent = msg;
+            box.classList.remove("hidden");
+        }
+        showToast(msg, true);
+    }
+
+    function clearBankError() {
+        const box = document.getElementById("bankErrorAlert");
+        if (box) box.classList.add("hidden");
+    }
+
     const SECTION_TITLES = {
-        "stock-brand": ["১. ব্র্যান্ড পেইন্ট স্টক", "ব্র্যান্ড পেইন্টের ক্রয়, বিক্রয় ও স্টক রেজিস্টার"],
-        "stock-syn": ["২. সিন্থেটিক রং স্টক", "সিন্থেটিক রঙের ক্রয়, বিক্রয় ও স্টক রেজিস্টার"],
-        "stock-hw": ["৩. হার্ডওয়্যার মালামাল স্টক", "হার্ডওয়্যার মালামালের ক্রয়, বিক্রয় ও স্টক হিসাব"],
+        "stock-brand": ["১. ব্র্যান্ড পেইন্ট স্টক", "শুধুমাত্র ব্র্যান্ড পেইন্টের ক্রয়, বিক্রয় ও স্টক হিসাব"],
+        "stock-syn": ["২. সিন্থেটিক রং স্টক", "শুধুমাত্র সিন্থেটিক রঙের ক্রয়, বিক্রয় ও স্টক হিসাব"],
+        "stock-hw": ["৩. হার্ডওয়্যার মালামাল স্টক", "শুধুমাত্র হার্ডওয়্যার মালামালের ক্রয়, বিক্রয় ও স্টক হিসাব"],
         "compose": ["কম্পিউটার কম্পোজ সেকশন", "কম্পোজ কাজের বিল ও হিসাব"],
-        "bank-cheque": ["ব্যাংক ও চেক লেনদেন", "ব্যাংক জমা, উত্তোলন ও চেক হিসাব"],
+        "bank-cheque": ["ব্যাংক ও চেক লেনদেন", "ব্যাংকভিত্তিক আলাদা লেজার, মাইনাস ব্যালেন্স সুরক্ষা ও ঋণ অ্যাকাউন্ট"],
         "cash-memo": ["বিক্রয় ও ক্যাশ মেমো", "বিক্রয় মেমো তৈরি ও প্রিন্ট"],
         "trade-book": ["কেনা-বেচার রিপোর্ট খাতা", "ক্রয় ও বিক্রয়ের বিস্তারিত খাতা"],
         "party-dealer": ["পার্টি ও ডিলার খতিয়ান", "পার্টি ও ডিলারের জমা-বাকি খতিয়ান"],
@@ -1003,7 +1228,7 @@
         box.textContent = msg;
         box.classList.remove("hidden");
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+        window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
     }
 
     function handleLogoFallback(img) {
@@ -1058,7 +1283,14 @@
 
     async function loadData() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("humayun_traders_full_zero_v6") || localStorage.getItem("humayun_traders_full_zero_v5");
+            const raw = localStorage.getItem(STORAGE_KEY)
+                || localStorage.getItem("humayun_traders_full_zero_v11")
+                || localStorage.getItem("humayun_traders_full_zero_v10")
+                || localStorage.getItem("humayun_traders_full_zero_v9")
+                || localStorage.getItem("humayun_traders_full_zero_v8")
+                || localStorage.getItem("humayun_traders_full_zero_v7")
+                || localStorage.getItem("humayun_traders_full_zero_v6")
+                || localStorage.getItem("humayun_traders_full_zero_v5");
             if (raw) {
                 const p = JSON.parse(raw);
                 brands = Array.isArray(p.brands) ? p.brands : [...DEFAULT_COMPANIES];
@@ -1127,16 +1359,17 @@
             }
         });
 
-        const isHw = secId === "stock-hw";
+        const isStockTab = ["stock-brand", "stock-syn", "stock-hw"].includes(secId);
+        const showCompanyBar = ["stock-brand", "stock-syn"].includes(secId);
+
         const companySearchBar = document.getElementById("companySearchBar");
-        if (companySearchBar) {
-            companySearchBar.classList.toggle("hidden", isHw);
-        }
+        if (companySearchBar) companySearchBar.classList.toggle("hidden", !showCompanyBar);
 
         const topNewBrandBtn = document.getElementById("topNewBrandBtn");
-        if (topNewBrandBtn) {
-            topNewBrandBtn.classList.toggle("hidden", isHw);
-        }
+        if (topNewBrandBtn) topNewBrandBtn.classList.toggle("hidden", !showCompanyBar);
+
+        const summaryCardsZone = document.getElementById("summaryCardsZone");
+        if (summaryCardsZone) summaryCardsZone.classList.toggle("hidden", !isStockTab);
 
         const info = SECTION_TITLES[secId];
         if (info) {
@@ -1229,6 +1462,8 @@
         const pBrand = document.getElementById("pBrand");
         const sFilter = document.getElementById("sFilterBrand");
         const fBrand = document.getElementById("filterBrand");
+        const eBrand = document.getElementById("editBrand");
+        const eSynBrand = document.getElementById("editSynBrand");
 
         const prevP = pBrand.value;
         pBrand.innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join("");
@@ -1241,6 +1476,17 @@
 
         fBrand.innerHTML = `<option value="ALL">সকল কোম্পানি</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
         fBrand.value = activeCompany;
+
+        if (eBrand) {
+            const prevEB = eBrand.value;
+            eBrand.innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join("");
+            if (prevEB && brands.includes(prevEB)) eBrand.value = prevEB;
+        }
+        if (eSynBrand) {
+            const prevESB = eSynBrand.value;
+            eSynBrand.innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join("");
+            if (prevESB && brands.includes(prevESB)) eSynBrand.value = prevESB;
+        }
     }
 
     function openPurchase(type = "BRAND") {
@@ -1273,6 +1519,7 @@
         document.getElementById("pBrandFields").classList.toggle("hidden", type !== "BRAND");
         document.getElementById("pCustomItemFields").classList.toggle("hidden", type === "BRAND");
         document.getElementById("pSynSizeWrap").classList.toggle("hidden", !isSyn);
+        document.getElementById("pUnitHint").classList.toggle("hidden", !isHw);
 
         const nameInput = document.getElementById("pCustomName");
         const unitInput = document.getElementById("pUnit");
@@ -1281,17 +1528,14 @@
             document.getElementById("pModalTitle").textContent = "হার্ডওয়্যার মালামাল ক্রয়";
             document.getElementById("pCustomNameLabel").textContent = "হার্ডওয়্যার মালামালের নাম *";
             nameInput.setAttribute("placeholder", "হার্ডওয়্যার মালামালের নাম লিখুন...");
-            nameInput.removeAttribute("list");
-            nameInput.value = "";
-            unitInput.setAttribute("placeholder", "একক লিখুন...");
-            unitInput.removeAttribute("list");
-            unitInput.value = "";
+            nameInput.setAttribute("list", "hwNameList");
+            unitInput.setAttribute("placeholder", "যেকোনো একক লিখুন (যেমন: কেজি, গ্রাম, মিলি, রোল, পিস)...");
         } else if (isSyn) {
             document.getElementById("pModalTitle").textContent = "সিন্থেটিক রং ক্রয়";
             document.getElementById("pCustomNameLabel").textContent = "সিন্থেটিক রঙের নাম *";
             nameInput.setAttribute("placeholder", "সিন্থেটিক রঙের নাম লিখুন...");
             nameInput.setAttribute("list", "customItemList");
-            unitInput.setAttribute("placeholder", "একক লিখুন (যেমন: পিস/বক্স)...");
+            unitInput.setAttribute("placeholder", "একক লিখুন...");
         } else {
             document.getElementById("pModalTitle").textContent = "ব্র্যান্ড পেইন্ট ক্রয় / স্টক ইন";
         }
@@ -1303,6 +1547,28 @@
 
         const synNames = [...new Set(purchases.filter(p => p.type === "SYNTHETIC").map(p => p.customName).filter(Boolean))];
         document.getElementById("customItemList").innerHTML = synNames.map(n => `<option value="${n}">`).join("");
+
+        const hwNames = [...new Set(purchases.filter(p => p.type === "HARDWARE").map(p => p.customName).filter(Boolean))];
+        let hwListEl = document.getElementById("hwNameList");
+        if (!hwListEl) {
+            hwListEl = document.createElement("datalist");
+            hwListEl.id = "hwNameList";
+            document.body.appendChild(hwListEl);
+        }
+        hwListEl.innerHTML = hwNames.map(n => `<option value="${n}">`).join("");
+    }
+
+    function buildProductKey(type, brand, paintCategory, subName, size, customName, unit) {
+        if (type === "BRAND") {
+            const cleanSub = (subName || "").trim() || paintCategory || "আদার প্রোডাক্ট";
+            return `BRAND|${brand}|${paintCategory}|${cleanSub}|${size}`;
+        }
+        if (type === "HARDWARE") {
+            const cleanName = (customName || "").trim();
+            const cleanUnit = (unit || "").trim();
+            return `HARDWARE|${cleanName}|${cleanUnit}`;
+        }
+        return `SYNTHETIC|${brand}|${(customName || "").trim()}|${size}|${(unit || "").trim()}`;
     }
 
     async function handlePurchase(e) {
@@ -1323,21 +1589,23 @@
             paintCategory = document.getElementById("pPaintCategory").value;
             const rawSub = document.getElementById("pSubName").value.trim();
             subName = rawSub || paintCategory;
-            key = `BRAND|${brand}|${paintCategory}|${subName}|${size}`;
+            key = buildProductKey(type, brand, paintCategory, subName, size, "", "");
         } else if (type === "HARDWARE") {
             brand = "হার্ডওয়্যার";
             customName = document.getElementById("pCustomName").value.trim();
             unit = document.getElementById("pUnit").value.trim();
             if (!customName) return alert("হার্ডওয়্যার মালামালের নাম লিখুন।");
             if (!unit) return alert("একক লিখুন।");
-            key = `HARDWARE|${customName}|${unit}`;
+            subName = customName;
+            key = buildProductKey(type, brand, "", "", "", customName, unit);
         } else {
             if (!brand) return alert("কোম্পানি নির্বাচন করুন।");
             customName = document.getElementById("pCustomName").value.trim();
             size = document.getElementById("pSynSize").value;
-            unit = document.getElementById("pUnit").value.trim() || "পিস";
+            unit = document.getElementById("pUnit").value.trim();
             if (!customName) return alert("সিন্থেটিক রঙের নাম লিখুন।");
-            key = `SYNTHETIC|${brand}|${customName}|${size}|${unit}`;
+            subName = customName;
+            key = buildProductKey(type, brand, "", "", size, customName, unit);
         }
 
         purchases.push({
@@ -1348,7 +1616,7 @@
         await saveData();
         closeModal("purchaseModal");
         renderAll();
-        showToast("স্টকে যোগ হয়েছে!");
+        showToast(`"${customName || subName}" স্টকে যোগ হয়েছে!`);
     }
 
     function openSale(type = "BRAND") {
@@ -1383,7 +1651,7 @@
         document.getElementById("sFilterBrandWrap").classList.toggle("hidden", isHw);
         document.getElementById("sFilterCategoryWrap").classList.toggle("hidden", !isBrand);
         document.getElementById("sModalTitle").textContent = isHw ? "হার্ডওয়্যার মালামাল বিক্রয়" : "মাল বিক্রয় এন্ট্রি";
-        document.getElementById("sSearchLabel").textContent = isHw ? "হার্ডওয়্যার মালামাল খুঁজুন বা নির্বাচন করুন *" : "পণ্য খুঁজুন বা নির্বাচন করুন *";
+        document.getElementById("sSearchLabel").textContent = isHw ? "হার্ডওয়্যার পণ্য বা একক বেছে নিন *" : "পণ্য খুঁজুন বা নির্বাচন করুন *";
         document.getElementById("sSearchInput").setAttribute("placeholder", isHw ? "হার্ডওয়্যার মালামালের নাম লিখুন..." : "পণ্যের নাম লিখুন...");
 
         selectedSaleItem = null;
@@ -1418,7 +1686,7 @@
                     key: s.key, type: s.type, brand: s.brand,
                     subName: s.subName || "", size: s.size || "",
                     paintCategory: s.paintCategory || "আদার প্রোডাক্ট",
-                    customName: s.customName || s.subName || "", unit: s.unit || "পিস",
+                    customName: s.customName || s.subName || "", unit: s.unit || "",
                     totalIn: 0, totalSold: 0,
                     lastBuyDate: "", lastBuyRate: Number(s.buyRate || 0),
                     lastSaleDate: "", lastSellRate: 0,
@@ -1449,9 +1717,10 @@
             const cat = item.paintCategory ? `[${item.paintCategory}] ` : "";
             return `${item.brand} — ${cat}${item.subName} (${item.size})`;
         }
-        if (item.type === "HARDWARE") return `${item.customName} [${item.unit}]`;
+        if (item.type === "HARDWARE") return item.unit ? `${item.customName} [${item.unit}]` : item.customName;
         const synSize = item.size ? ` (${item.size})` : "";
-        return `${item.brand} — ${item.customName}${synSize} [${item.unit}]`;
+        const unitTag = item.unit ? ` [${item.unit}]` : "";
+        return `${item.brand} — ${item.customName}${synSize}${unitTag}`;
     }
 
     function renderSaleProductSuggestions() {
@@ -1476,10 +1745,11 @@
         box.innerHTML = matches.map(item => {
             const avail = Number(item.totalIn || 0) - Number(item.totalSold || 0);
             const title = getItemDisplayTitle(item);
+            const stockLabel = item.type === "HARDWARE" ? formatQtyExact(avail, item.unit) : `${avail}`;
             return `
-                <button type="button" onclick='selectSaleProductByKey("${item.key.replace(/"/g, "&quot;")}")' class="w-full text-left px-3 py-2 hover:bg-pink-50 flex justify-between items-center text-xs">
+                <button type="button" onclick='selectSaleProductByKey("${item.key.replace(/"/g, "&quot;")}")' class="w-full text-left px-3 py-2 hover:bg-pink-50 flex justify-between items-center text-xs gap-2">
                     <span class="font-bold text-slate-800">${title}</span>
-                    <span class="px-2 py-0.5 rounded bg-blue-50 text-[#2563eb] font-bold">স্টক: ${avail}</span>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-[#2563eb] font-bold whitespace-nowrap">স্টক: ${stockLabel}</span>
                 </button>
             `;
         }).join("");
@@ -1495,7 +1765,7 @@
         document.getElementById("sSelectedKey").value = item.key;
         document.getElementById("sSearchInput").value = title;
         document.getElementById("sSelectedTitle").textContent = title;
-        document.getElementById("sStockHint").textContent = `বর্তমান স্টক: ${avail} | ক্রয় দর: ${formatMoney(item.lastBuyRate)}`;
+        document.getElementById("sStockHint").textContent = `বর্তমান স্টক: ${item.type === "HARDWARE" ? formatQtyExact(avail, item.unit) : avail} | ক্রয় দর: ${formatMoney(item.lastBuyRate)}`;
         if (!document.getElementById("sRate").value && item.lastBuyRate) {
             document.getElementById("sRate").value = Number(item.lastBuyRate) + 20;
         }
@@ -1533,8 +1803,11 @@
         const qty = Number(document.getElementById("sQty").value);
         const sellRate = Number(document.getElementById("sRate").value);
 
-        if (qty > selectedSaleItem.avail) {
-            return alert(`স্টকে পর্যাপ্ত মাল নেই! বর্তমান স্টক: ${selectedSaleItem.avail}`);
+        if (qty <= 0) return alert("সঠিক বিক্রয় পরিমাণ দিন।");
+
+        if (qty > Number(selectedSaleItem.avail || 0) + 1e-9) {
+            const availText = type === "HARDWARE" ? formatQtyExact(selectedSaleItem.avail, selectedSaleItem.unit) : selectedSaleItem.avail;
+            return alert(`স্টকে পর্যাপ্ত মাল নেই! বর্তমান স্টক: ${availText}`);
         }
 
         sales.push({
@@ -1556,7 +1829,7 @@
         await saveData();
         closeModal("saleModal");
         renderAll();
-        showToast("বিক্রয় সম্পন্ন হয়েছে!");
+        showToast("বিক্রয় সম্পন্ন হয়েছে ও স্টক থেকে বাদ গেছে!");
     }
 
     function openItemLedger(key) {
@@ -1568,75 +1841,115 @@
         const avail = Number(item.totalIn || 0) - Number(item.totalSold || 0);
         const stockVal = Math.max(0, avail) * Number(item.lastBuyRate || 0);
 
+        const inDisplay = item.type === "HARDWARE" ? formatQtyExact(item.totalIn, item.unit) : item.totalIn;
+        const soldDisplay = item.type === "HARDWARE" ? formatQtyExact(item.totalSold, item.unit) : item.totalSold;
+        const availDisplay = item.type === "HARDWARE" ? formatQtyExact(avail, item.unit) : avail;
+
         document.getElementById("lModalTitle").textContent = getItemDisplayTitle(item);
-        document.getElementById("lModalSubtitle").textContent = "এন্ট্রি এডিট বা ডিলিট করলে স্টক ও লাভ অটো আপডেট হবে";
+        document.getElementById("lModalSubtitle").textContent = "পণ্য, একক, ক্যাটাগরি/সাইজ, তারিখ, পরিমাণ বা বিক্রয় পরিমাণ এডিট করলে সব হিসাব অটো আপডেট হবে";
 
         document.getElementById("lSummaryGrid").innerHTML = `
-            <div class="p-2.5 rounded-lg bg-slate-50 border"><span class="text-slate-500">মোট ক্রয়</span><p class="font-bold text-base">${item.totalIn}</p></div>
-            <div class="p-2.5 rounded-lg bg-pink-50 border"><span class="text-[#be1258]">মোট বিক্রয়</span><p class="font-bold text-base text-[#be1258]">${item.totalSold}</p></div>
-            <div class="p-2.5 rounded-lg bg-blue-50 border"><span class="text-[#2563eb]">বর্তমান স্টক</span><p class="font-bold text-base text-[#2563eb]">${avail}</p></div>
-            <div class="p-2.5 rounded-lg bg-indigo-50 border"><span class="text-indigo-700">স্টক ভ্যালু</span><p class="font-bold text-base text-indigo-800">${formatMoney(stockVal)}</p></div>
-            <div class="p-2.5 rounded-lg bg-emerald-50 border"><span class="text-emerald-700">মোট লাভ/ক্ষতি</span><p class="font-bold text-base text-emerald-700">${formatMoney(item.totalProfit)}</p></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border"><span class="text-slate-500">মোট ক্রয়</span><p class="font-bold text-sm sm:text-base">${inDisplay}</p></div>
+            <div class="p-2.5 rounded-lg bg-pink-50 border"><span class="text-[#be1258]">মোট বিক্রয়</span><p class="font-bold text-sm sm:text-base text-[#be1258]">${soldDisplay}</p></div>
+            <div class="p-2.5 rounded-lg bg-blue-50 border"><span class="text-[#2563eb]">বর্তমান স্টক</span><p class="font-bold text-sm sm:text-base text-[#2563eb]">${availDisplay}</p></div>
+            <div class="p-2.5 rounded-lg bg-indigo-50 border"><span class="text-indigo-700">স্টক ভ্যালু</span><p class="font-bold text-sm sm:text-base text-indigo-800">${formatMoney(stockVal)}</p></div>
+            <div class="p-2.5 rounded-lg bg-emerald-50 border"><span class="text-emerald-700">মোট লাভ/ক্ষতি</span><p class="font-bold text-sm sm:text-base text-emerald-700">${formatMoney(item.totalProfit)}</p></div>
         `;
 
         const pRows = purchases.filter(p => p.key === key);
-        document.getElementById("lPurchaseBody").innerHTML = pRows.length ? pRows.map(p => `
-            <tr>
-                <td class="p-2">${p.date}</td>
-                <td class="p-2 text-center font-bold">${p.qty}</td>
-                <td class="p-2 text-right">${formatMoney(p.rate)}</td>
-                <td class="p-2 text-right font-bold">${formatMoney(p.qty * p.rate)}</td>
-                <td class="p-2 text-center space-x-1">
-                    <button onclick="openEditEntry('PURCHASE', ${p.id})" class="px-2 py-1 rounded bg-[#2563eb] text-white text-[11px] font-bold">এডিট</button>
-                    <button onclick="deleteEntry('PURCHASE', ${p.id})" class="px-2 py-1 rounded bg-[#e11d6b] text-white text-[11px] font-bold">ডিলিট</button>
-                </td>
-            </tr>
-        `).join("") : `<tr><td colspan="5" class="p-3 text-center text-slate-400">কোনো ক্রয় এন্ট্রি নেই</td></tr>`;
+        document.getElementById("lPurchaseBody").innerHTML = pRows.length ? pRows.map(p => {
+            const pLabel = getItemDisplayTitle(p);
+            const qtyText = p.type === "HARDWARE" ? formatQtyExact(p.qty, p.unit) : `${p.qty}${p.unit ? ` (${p.unit})` : ""}`;
+            return `
+                <tr>
+                    <td class="p-2 whitespace-nowrap">${p.date}</td>
+                    <td class="p-2 font-semibold text-slate-800">${pLabel}</td>
+                    <td class="p-2 text-center font-bold">${qtyText}</td>
+                    <td class="p-2 text-right">${formatMoney(p.rate)}</td>
+                    <td class="p-2 text-right font-bold">${formatMoney(p.qty * p.rate)}</td>
+                    <td class="p-2 text-center space-x-1 whitespace-nowrap">
+                        <button onclick="openEditEntry('PURCHASE', ${p.id})" class="px-2 py-1 rounded bg-[#2563eb] text-white text-[11px] font-bold">এডিট</button>
+                        <button onclick="deleteEntry('PURCHASE', ${p.id})" class="px-2 py-1 rounded bg-[#e11d6b] text-white text-[11px] font-bold">ডিলিট</button>
+                    </td>
+                </tr>
+            `;
+        }).join("") : `<tr><td colspan="6" class="p-3 text-center text-slate-400">কোনো ক্রয় এন্ট্রি নেই</td></tr>`;
 
         const sRows = sales.filter(s => s.key === key);
         document.getElementById("lSalesBody").innerHTML = sRows.length ? sRows.map(s => {
             const prof = (Number(s.sellRate || 0) - Number(s.buyRate || 0)) * Number(s.qty || 0);
+            const sLabel = getItemDisplayTitle(s);
+            const qtyText = s.type === "HARDWARE" ? formatQtyExact(s.qty, s.unit) : `${s.qty}${s.unit ? ` (${s.unit})` : ""}`;
             return `
                 <tr>
-                    <td class="p-2">${s.date}</td>
-                    <td class="p-2 text-center font-bold">${s.qty}</td>
+                    <td class="p-2 whitespace-nowrap">${s.date}</td>
+                    <td class="p-2 font-semibold text-slate-800">${sLabel}</td>
+                    <td class="p-2 text-center font-bold text-[#be1258]">${qtyText}</td>
                     <td class="p-2 text-right">${formatMoney(s.buyRate)}</td>
                     <td class="p-2 text-right">${formatMoney(s.sellRate)}</td>
                     <td class="p-2 text-right font-bold">${formatMoney(s.qty * s.sellRate)}</td>
                     <td class="p-2 text-right font-bold ${prof >= 0 ? "text-emerald-700" : "text-[#e11d6b]"}">${formatMoney(prof)}</td>
-                    <td class="p-2 text-center space-x-1">
+                    <td class="p-2 text-center space-x-1 whitespace-nowrap">
                         <button onclick="openEditEntry('SALE', ${s.id})" class="px-2 py-1 rounded bg-[#2563eb] text-white text-[11px] font-bold">এডিট</button>
                         <button onclick="deleteEntry('SALE', ${s.id})" class="px-2 py-1 rounded bg-[#e11d6b] text-white text-[11px] font-bold">ডিলিট</button>
                     </td>
                 </tr>
             `;
-        }).join("") : `<tr><td colspan="7" class="p-3 text-center text-slate-400">কোনো বিক্রয় এন্ট্রি নেই</td></tr>`;
+        }).join("") : `<tr><td colspan="8" class="p-3 text-center text-slate-400">কোনো বিক্রয় এন্ট্রি নেই</td></tr>`;
 
         openModal("ledgerModal");
     }
 
     function openEditEntry(kind, id) {
+        populateBrandSelects();
         document.getElementById("editKind").value = kind;
         document.getElementById("editId").value = id;
 
+        const targetEntry = kind === "PURCHASE"
+            ? purchases.find(x => x.id === id)
+            : sales.find(x => x.id === id);
+        if (!targetEntry) return;
+
+        const itemType = targetEntry.type || "BRAND";
+        document.getElementById("editItemType").value = itemType;
+        document.getElementById("editDate").value = targetEntry.date;
+        document.getElementById("editQty").value = Number(Number(targetEntry.qty || 0).toFixed(4));
+
+        document.getElementById("editBrandFields").classList.toggle("hidden", itemType !== "BRAND");
+        document.getElementById("editSynFields").classList.toggle("hidden", itemType !== "SYNTHETIC");
+        document.getElementById("editHwFields").classList.toggle("hidden", itemType !== "HARDWARE");
+
+        if (itemType === "BRAND") {
+            if (targetEntry.brand && !brands.includes(targetEntry.brand)) brands.push(targetEntry.brand);
+            populateBrandSelects();
+            document.getElementById("editBrand").value = targetEntry.brand || brands[0];
+            document.getElementById("editPaintCategory").value = targetEntry.paintCategory || "সিলার";
+            document.getElementById("editBrandSize").value = targetEntry.size || "D (18L)";
+            document.getElementById("editSubName").value = targetEntry.subName || targetEntry.paintCategory || "";
+        } else if (itemType === "SYNTHETIC") {
+            if (targetEntry.brand && !brands.includes(targetEntry.brand)) brands.push(targetEntry.brand);
+            populateBrandSelects();
+            document.getElementById("editSynBrand").value = targetEntry.brand || brands[0];
+            document.getElementById("editSynName").value = targetEntry.customName || targetEntry.subName || "";
+            document.getElementById("editSynSize").value = targetEntry.size || "গ্যালন (3.6 লিটার)";
+            document.getElementById("editSynUnit").value = targetEntry.unit || "";
+        } else if (itemType === "HARDWARE") {
+            document.getElementById("editHwName").value = targetEntry.customName || targetEntry.subName || "";
+            document.getElementById("editHwUnit").value = targetEntry.unit || "";
+        }
+
         if (kind === "PURCHASE") {
-            const p = purchases.find(x => x.id === id);
-            if (!p) return;
-            document.getElementById("editModalTitle").textContent = "ক্রয় এন্ট্রি এডিট করুন";
-            document.getElementById("editDate").value = p.date;
-            document.getElementById("editQty").value = p.qty;
+            document.getElementById("editModalTitle").textContent = "ক্রয় এন্ট্রি ও পণ্য এডিট করুন";
+            document.getElementById("editQtyLabel").textContent = "ক্রয় পরিমাণ *";
             document.getElementById("editBuyRateWrap").classList.remove("hidden");
             document.getElementById("editSellRateWrap").classList.add("hidden");
-            document.getElementById("editBuyRate").value = p.rate;
+            document.getElementById("editBuyRate").value = targetEntry.rate;
         } else {
-            const s = sales.find(x => x.id === id);
-            if (!s) return;
-            document.getElementById("editModalTitle").textContent = "বিক্রয় এন্ট্রি এডিট করুন";
-            document.getElementById("editDate").value = s.date;
-            document.getElementById("editQty").value = s.qty;
+            document.getElementById("editModalTitle").textContent = "বিক্রয় এন্ট্রি ও পরিমাণ এডিট করুন";
+            document.getElementById("editQtyLabel").textContent = "বিক্রয় পরিমাণ *";
             document.getElementById("editBuyRateWrap").classList.add("hidden");
             document.getElementById("editSellRateWrap").classList.remove("hidden");
-            document.getElementById("editSellRate").value = s.sellRate;
+            document.getElementById("editSellRate").value = targetEntry.sellRate;
         }
         openModal("editEntryModal");
     }
@@ -1645,22 +1958,70 @@
         e.preventDefault();
         const kind = document.getElementById("editKind").value;
         const id = Number(document.getElementById("editId").value);
+        const itemType = document.getElementById("editItemType").value;
         const date = document.getElementById("editDate").value;
         const qty = Number(document.getElementById("editQty").value);
 
-        if (kind === "PURCHASE") {
-            const p = purchases.find(x => x.id === id);
-            if (p) { p.date = date; p.qty = qty; p.rate = Number(document.getElementById("editBuyRate").value); }
-        } else {
-            const s = sales.find(x => x.id === id);
-            if (s) { s.date = date; s.qty = qty; s.sellRate = Number(document.getElementById("editSellRate").value); }
+        if (!date || qty <= 0) return alert("সঠিক তারিখ ও পরিমাণ দিন।");
+
+        const entry = kind === "PURCHASE"
+            ? purchases.find(x => x.id === id)
+            : sales.find(x => x.id === id);
+        if (!entry) return;
+
+        let newBrand = entry.brand;
+        let newSubName = entry.subName;
+        let newSize = entry.size;
+        let newPaintCategory = entry.paintCategory;
+        let newCustomName = entry.customName;
+        let newUnit = entry.unit;
+
+        if (itemType === "BRAND") {
+            newBrand = document.getElementById("editBrand").value;
+            newPaintCategory = document.getElementById("editPaintCategory").value;
+            newSize = document.getElementById("editBrandSize").value;
+            const rawSub = document.getElementById("editSubName").value.trim();
+            newSubName = rawSub || newPaintCategory;
+        } else if (itemType === "SYNTHETIC") {
+            newBrand = document.getElementById("editSynBrand").value;
+            newCustomName = document.getElementById("editSynName").value.trim();
+            newSize = document.getElementById("editSynSize").value;
+            newUnit = document.getElementById("editSynUnit").value.trim();
+            newSubName = newCustomName;
+            if (!newCustomName) return alert("সিন্থেটিক রঙের নাম লিখুন।");
+        } else if (itemType === "HARDWARE") {
+            newBrand = "হার্ডওয়্যার";
+            newCustomName = document.getElementById("editHwName").value.trim();
+            newUnit = document.getElementById("editHwUnit").value.trim();
+            newSubName = newCustomName;
+            if (!newCustomName) return alert("হার্ডওয়্যার মালামালের নাম লিখুন।");
+            if (!newUnit) return alert("একক লিখুন।");
         }
 
+        const newKey = buildProductKey(itemType, newBrand, newPaintCategory, newSubName, newSize, newCustomName, newUnit);
+
+        entry.date = date;
+        entry.qty = qty;
+        entry.brand = newBrand;
+        entry.subName = newSubName;
+        entry.size = newSize;
+        entry.paintCategory = newPaintCategory;
+        entry.customName = newCustomName;
+        entry.unit = newUnit;
+        entry.key = newKey;
+
+        if (kind === "PURCHASE") {
+            entry.rate = Number(document.getElementById("editBuyRate").value || 0);
+        } else {
+            entry.sellRate = Number(document.getElementById("editSellRate").value || 0);
+        }
+
+        activeLedgerContext = newKey;
         await saveData();
         closeModal("editEntryModal");
         renderAll();
-        if (activeLedgerContext) openItemLedger(activeLedgerContext);
-        showToast("আপডেট হয়েছে!");
+        openItemLedger(newKey);
+        showToast("এন্ট্রি, পণ্য ও হিসাব সফলভাবে আপডেট হয়েছে!");
     }
 
     async function deleteEntry(kind, id) {
@@ -1669,11 +2030,297 @@
         else sales = sales.filter(x => x.id !== id);
         await saveData();
         renderAll();
-        if (activeLedgerContext) openItemLedger(activeLedgerContext);
+        if (activeLedgerContext) {
+            const { brandList, synList, hwList } = calculateStock();
+            const stillExists = [...brandList, ...synList, ...hwList].some(x => x.key === activeLedgerContext);
+            if (stillExists) openItemLedger(activeLedgerContext);
+            else closeModal("ledgerModal");
+        }
         showToast("মুছে ফেলা হয়েছে।");
     }
 
-    // ==================== OTHER SECTIONS CRUD ====================
+    // ==================== BANK LEDGER & NEGATIVE GUARD ====================
+    function getBankLedgers(customEntries = null) {
+        const sourceList = Array.isArray(customEntries) ? customEntries : bankEntries;
+        const ledgers = {};
+        const sorted = [...sourceList].sort((a, b) => {
+            if (a.date !== b.date) return a.date.localeCompare(b.date);
+            return a.id - b.id;
+        });
+
+        sorted.forEach(entry => {
+            const bName = (entry.bank || "অন্যান্য ব্যাংক").trim();
+            const isLoan = isLoanAccountNameOrKind(bName, entry.accountKind);
+            if (!ledgers[bName]) {
+                ledgers[bName] = {
+                    bank: bName,
+                    isLoan,
+                    totalDeposit: 0,
+                    totalWithdraw: 0,
+                    balance: 0,
+                    rows: []
+                };
+            }
+            if (isLoan) ledgers[bName].isLoan = true;
+
+            const amt = Number(entry.amount || 0);
+            const isDep = entry.flow === "DEPOSIT";
+            if (isDep) {
+                ledgers[bName].totalDeposit += amt;
+                ledgers[bName].balance += amt;
+            } else {
+                ledgers[bName].totalWithdraw += amt;
+                ledgers[bName].balance -= amt;
+            }
+            ledgers[bName].rows.push({
+                ...entry,
+                bank: bName,
+                isLoan: ledgers[bName].isLoan,
+                depositAmt: isDep ? amt : 0,
+                withdrawAmt: !isDep ? amt : 0,
+                runningBalance: ledgers[bName].balance
+            });
+        });
+
+        return ledgers;
+    }
+
+    // প্রস্তাবিত লেনদেন দিলে কোনো সাধারণ অ্যাকাউন্টের ব্যালেন্স মাইনাস হচ্ছে কি না যাচাই
+    function checkWouldGoNegative(candidateEntries) {
+        const ledgers = getBankLedgers(candidateEntries);
+        for (const bName of Object.keys(ledgers)) {
+            const bl = ledgers[bName];
+            if (bl.isLoan) continue;
+            for (const r of bl.rows) {
+                if (Number(r.runningBalance) < -1e-9) {
+                    return {
+                        invalid: true,
+                        bank: bName,
+                        balanceAfter: Number(r.runningBalance)
+                    };
+                }
+            }
+        }
+        return { invalid: false };
+    }
+
+    function selectBankLedger(bankName) {
+        const sel = document.getElementById("bankLedgerFilter");
+        if (sel) sel.value = bankName;
+        renderBankSection();
+    }
+
+    function renderBankSection() {
+        const ledgers = getBankLedgers();
+        const bankNames = Object.keys(ledgers);
+
+        const dl = document.getElementById("savedBanksList");
+        if (dl) {
+            dl.innerHTML = bankNames.map(b => `<option value="${b}">`).join("");
+        }
+
+        const filterSel = document.getElementById("bankLedgerFilter");
+        const currentFilter = filterSel.value || "ALL";
+        filterSel.innerHTML = `<option value="ALL">সকল ব্যাংক / ঋণ অ্যাকাউন্ট</option>` + bankNames.map(b => {
+            const bal = ledgers[b].balance;
+            const tag = ledgers[b].isLoan ? " [ঋণ]" : "";
+            return `<option value="${b}">${b}${tag} (ব্যালেন্স: ${formatMoney(bal)})</option>`;
+        }).join("");
+        if (currentFilter === "ALL" || bankNames.includes(currentFilter)) {
+            filterSel.value = currentFilter;
+        } else {
+            filterSel.value = "ALL";
+        }
+
+        const selectedBank = filterSel.value;
+
+        const cardsWrap = document.getElementById("bankSummaryCards");
+        if (selectedBank !== "ALL" && ledgers[selectedBank]) {
+            const bl = ledgers[selectedBank];
+            const kindLabel = bl.isLoan ? "ঋণ / লোন অ্যাকাউন্ট (মাইনাস/ঋণ অনুমোদিত)" : "সাধারণ ব্যাংক (মাইনাস ব্যালেন্স নিষিদ্ধ)";
+            cardsWrap.innerHTML = `
+                <div class="p-3.5 rounded-xl border bg-blue-50/60">
+                    <p class="text-xs font-semibold text-slate-600">${bl.bank} — মোট জমা (ক্রেডিট)</p>
+                    <p class="text-lg font-bold text-[#2563eb] mt-0.5">${formatMoney(bl.totalDeposit)}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${kindLabel}</p>
+                </div>
+                <div class="p-3.5 rounded-xl border bg-pink-50/60">
+                    <p class="text-xs font-semibold text-slate-600">${bl.bank} — মোট উত্তোলন (ডেবিট)</p>
+                    <p class="text-lg font-bold text-[#e11d6b] mt-0.5">${formatMoney(bl.totalWithdraw)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl border bg-emerald-50/70">
+                    <p class="text-xs font-semibold text-slate-600">${bl.bank} — বর্তমান ব্যালেন্স</p>
+                    <p class="text-lg font-bold ${bl.balance >= 0 ? "text-emerald-700" : "text-[#e11d6b]"} mt-0.5">${formatMoney(bl.balance)}</p>
+                </div>
+            `;
+        } else if (bankNames.length > 0) {
+            cardsWrap.innerHTML = bankNames.map(b => {
+                const bl = ledgers[b];
+                return `
+                    <button type="button" onclick="selectBankLedger('${b.replace(/'/g, "\\'")}')" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-[#2563eb] bg-slate-50/70 transition">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="font-bold text-slate-900">${bl.bank}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${bl.isLoan ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-[#2563eb]"}">${bl.isLoan ? "ঋণ খাতা" : "ব্যাংক"}</span>
+                        </div>
+                        <p class="text-lg font-bold ${bl.balance >= 0 ? "text-emerald-700" : "text-[#e11d6b]"} mt-1">ব্যালেন্স: ${formatMoney(bl.balance)}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">জমা: ${formatMoney(bl.totalDeposit)} | উত্তোলন: ${formatMoney(bl.totalWithdraw)}</p>
+                    </button>
+                `;
+            }).join("");
+        } else {
+            cardsWrap.innerHTML = `
+                <div class="col-span-full p-3.5 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 text-center">
+                    কোনো লেনদেন এন্ট্রি নেই। সাধারণ ব্যাংকে ব্যালেন্সের চেয়ে বেশি উত্তোলন দিলে ইরর দেখাবে, আর ঋণ/লোন অ্যাকাউন্ট হলে মাইনাস/ঋণ সমন্বয় করা যাবে।
+                </div>
+            `;
+        }
+
+        let rowsToShow = [];
+        if (selectedBank !== "ALL" && ledgers[selectedBank]) {
+            rowsToShow = [...ledgers[selectedBank].rows].reverse();
+        } else {
+            const allFlat = [];
+            bankNames.forEach(b => {
+                ledgers[b].rows.forEach(r => allFlat.push(r));
+            });
+            rowsToShow = allFlat.sort((a, b) => b.id - a.id);
+        }
+
+        const tbody = document.getElementById("bankBody");
+        tbody.innerHTML = rowsToShow.length ? rowsToShow.map(r => `
+            <tr class="hover:bg-slate-50">
+                <td class="p-2.5 whitespace-nowrap">${r.date}</td>
+                <td class="p-2.5 font-bold text-slate-900">
+                    <button type="button" onclick="selectBankLedger('${r.bank.replace(/'/g, "\\'")}')" class="text-[#2563eb] hover:underline font-bold">${r.bank}</button>
+                </td>
+                <td class="p-2.5 text-center">
+                    <span class="px-2 py-0.5 rounded text-xs font-bold ${r.isLoan ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}">${r.isLoan ? "ঋণ / লোন" : "সাধারণ ব্যাংক"}</span>
+                </td>
+                <td class="p-2.5">${r.chequeNo || "-"}</td>
+                <td class="p-2.5 text-right font-bold text-emerald-700">${r.depositAmt ? formatMoney(r.depositAmt) : "-"}</td>
+                <td class="p-2.5 text-right font-bold text-[#e11d6b]">${r.withdrawAmt ? formatMoney(r.withdrawAmt) : "-"}</td>
+                <td class="p-2.5 text-right font-bold ${r.runningBalance >= 0 ? "text-slate-900" : "text-[#e11d6b]"}">${formatMoney(r.runningBalance)}</td>
+                <td class="p-2.5 text-center space-x-1 whitespace-nowrap">
+                    <button onclick="openEditBankEntry(${r.id})" class="px-2 py-1 rounded bg-[#2563eb] text-white text-xs font-bold">এডিট</button>
+                    <button onclick="deleteBankEntry(${r.id})" class="px-2 py-1 rounded bg-[#e11d6b] text-white text-xs font-bold">মুছুন</button>
+                </td>
+            </tr>
+        `).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-400">কোনো ব্যাংক বা ঋণ লেনদেন নেই</td></tr>`;
+    }
+
+    async function addBankEntry(e) {
+        e.preventDefault();
+        clearBankError();
+
+        const bankName = document.getElementById("bankName").value.trim();
+        const selectedKind = document.getElementById("bankAccountKind").value;
+        const isLoan = isLoanAccountNameOrKind(bankName, selectedKind);
+        const date = document.getElementById("bankDate").value;
+        const chequeNo = document.getElementById("bankChequeNo").value.trim();
+        const flow = document.getElementById("bankFlow").value;
+        const amount = Number(document.getElementById("bankAmount").value || 0);
+
+        if (!bankName || amount <= 0) {
+            return showBankError("ফলস এন্ট্রি! সঠিক অ্যাকাউন্টের নাম ও টাকার পরিমাণ দিন।");
+        }
+
+        const newEntry = {
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            date,
+            bank: bankName,
+            accountKind: isLoan ? "LOAN" : "NORMAL",
+            chequeNo,
+            flow,
+            amount
+        };
+
+        const check = checkWouldGoNegative([...bankEntries, newEntry]);
+        if (check.invalid) {
+            return showBankError(
+                `ফলস এন্ট্রি / ইরর! "${check.bank}" সাধারণ অ্যাকাউন্টে ব্যালেন্স মাইনাস (${formatMoney(check.balanceAfter)}) হয়ে যাচ্ছে। ঋণ/লোন না হলে মাইনাস ফিগার এন্ট্রি দেওয়া যাবে না!`
+            );
+        }
+
+        bankEntries.unshift(newEntry);
+        document.getElementById("bankChequeNo").value = "";
+        document.getElementById("bankAmount").value = "";
+        await saveData();
+        renderAll();
+        showToast(`"${bankName}" লেজারে লেনদেন যুক্ত হয়েছে!`);
+    }
+
+    function openEditBankEntry(id) {
+        clearBankError();
+        const entry = bankEntries.find(x => x.id === id);
+        if (!entry) return;
+        document.getElementById("editBankId").value = entry.id;
+        document.getElementById("editBankDate").value = entry.date;
+        document.getElementById("editBankName").value = entry.bank;
+        document.getElementById("editBankAccountKind").value = isLoanAccountNameOrKind(entry.bank, entry.accountKind) ? "LOAN" : "NORMAL";
+        document.getElementById("editBankChequeNo").value = entry.chequeNo || "";
+        document.getElementById("editBankFlow").value = entry.flow;
+        document.getElementById("editBankAmount").value = entry.amount;
+        openModal("editBankModal");
+    }
+
+    async function handleSaveBankEdit(e) {
+        e.preventDefault();
+        clearBankError();
+
+        const id = Number(document.getElementById("editBankId").value);
+        const idx = bankEntries.findIndex(x => x.id === id);
+        if (idx === -1) return;
+
+        const bankName = document.getElementById("editBankName").value.trim();
+        const selectedKind = document.getElementById("editBankAccountKind").value;
+        const isLoan = isLoanAccountNameOrKind(bankName, selectedKind);
+        const amount = Number(document.getElementById("editBankAmount").value || 0);
+
+        if (!bankName || amount <= 0) {
+            return showBankError("ফলস এন্ট্রি! সঠিক অ্যাকাউন্টের নাম ও টাকা দিন।");
+        }
+
+        const updatedEntry = {
+            ...bankEntries[idx],
+            date: document.getElementById("editBankDate").value,
+            bank: bankName,
+            accountKind: isLoan ? "LOAN" : "NORMAL",
+            chequeNo: document.getElementById("editBankChequeNo").value.trim(),
+            flow: document.getElementById("editBankFlow").value,
+            amount
+        };
+
+        const simulatedList = bankEntries.map((item, i) => i === idx ? updatedEntry : item);
+        const check = checkWouldGoNegative(simulatedList);
+        if (check.invalid) {
+            return showBankError(
+                `ফলস এন্ট্রি / ইরর! আপডেট করলে "${check.bank}" সাধারণ অ্যাকাউন্টে ব্যালেন্স মাইনাস (${formatMoney(check.balanceAfter)}) হয়ে যাবে। ঋণ অ্যাকাউন্ট না হলে মাইনাস ব্যালেন্স অনুমোদিত নয়!`
+            );
+        }
+
+        bankEntries = simulatedList;
+        await saveData();
+        closeModal("editBankModal");
+        renderAll();
+        showToast(`"${bankName}" লেজার আপডেট হয়েছে!`);
+    }
+
+    async function deleteBankEntry(id) {
+        if (!confirm("এই ব্যাংক লেনদেনটি মুছে ফেলতে চান?")) return;
+        const remaining = bankEntries.filter(x => x.id !== id);
+        const check = checkWouldGoNegative(remaining);
+        if (check.invalid) {
+            return showBankError(
+                `ফলস এন্ট্রি / ইরর! এই এন্ট্রিটি মুছলে "${check.bank}" সাধারণ অ্যাকাউন্টের পরবর্তী ব্যালেন্স মাইনাস (${formatMoney(check.balanceAfter)}) হয়ে যাবে।`
+            );
+        }
+        clearBankError();
+        bankEntries = remaining;
+        await saveData();
+        renderAll();
+        showToast("ব্যাংক লেনদেন মুছে ফেলা হয়েছে।");
+    }
+
     async function addComposeEntry(e) {
         e.preventDefault();
         composes.unshift({
@@ -1693,29 +2340,6 @@
 
     async function deleteComposeEntry(id) {
         composes = composes.filter(x => x.id !== id);
-        await saveData();
-        renderAll();
-    }
-
-    async function addBankEntry(e) {
-        e.preventDefault();
-        bankEntries.unshift({
-            id: Date.now(),
-            date: document.getElementById("bankDate").value,
-            bank: document.getElementById("bankName").value.trim(),
-            chequeNo: document.getElementById("bankChequeNo").value.trim(),
-            flow: document.getElementById("bankFlow").value,
-            amount: Number(document.getElementById("bankAmount").value || 0)
-        });
-        document.getElementById("bankChequeNo").value = "";
-        document.getElementById("bankAmount").value = "";
-        await saveData();
-        renderAll();
-        showToast("ব্যাংক/চেক লেনদেন যোগ হয়েছে!");
-    }
-
-    async function deleteBankEntry(id) {
-        bankEntries = bankEntries.filter(x => x.id !== id);
         await saveData();
         renderAll();
     }
@@ -1879,7 +2503,7 @@
                 <tr class="hover:bg-slate-50">
                     <td class="p-2.5 border border-slate-200 font-bold text-slate-900"><span class="text-[#2563eb] block text-xs">${item.brand}</span>${item.customName}</td>
                     <td class="p-2.5 border border-slate-200 text-center font-bold text-[#be1258]">${item.size || "-"}</td>
-                    <td class="p-2.5 border border-slate-200 text-center font-semibold">${item.unit}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-semibold">${item.unit || "-"}</td>
                     <td class="p-2.5 border border-slate-200 text-center text-xs">${item.lastBuyDate || "-"}</td>
                     <td class="p-2.5 border border-slate-200 text-right font-semibold">${formatMoney(item.lastBuyRate)}</td>
                     <td class="p-2.5 border border-slate-200 text-center font-bold">${item.totalIn}</td>
@@ -1912,18 +2536,22 @@
         tbody.innerHTML = filtered.map(item => {
             const avail = Number(item.totalIn || 0) - Number(item.totalSold || 0);
             const val = Math.max(0, avail) * Number(item.lastBuyRate || 0);
+            const inText = formatQtyExact(item.totalIn, item.unit);
+            const soldText = formatQtyExact(item.totalSold, item.unit);
+            const availText = formatQtyExact(avail, item.unit);
+
             return `
                 <tr class="hover:bg-slate-50">
                     <td class="p-2.5 border border-slate-200 font-bold text-slate-900">${item.customName}</td>
-                    <td class="p-2.5 border border-slate-200 text-center font-semibold">${item.unit}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-bold text-[#2563eb]">${item.unit}</td>
                     <td class="p-2.5 border border-slate-200 text-center text-xs">${item.lastBuyDate || "-"}</td>
                     <td class="p-2.5 border border-slate-200 text-right font-semibold">${formatMoney(item.lastBuyRate)}</td>
-                    <td class="p-2.5 border border-slate-200 text-center font-bold">${item.totalIn}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-bold">${inText}</td>
                     <td class="p-2.5 border border-slate-200 text-center text-xs">${item.lastSaleDate || "-"}</td>
-                    <td class="p-2.5 border border-slate-200 text-center font-bold text-[#be1258]">${item.totalSold}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-bold text-[#be1258]">${soldText}</td>
                     <td class="p-2.5 border border-slate-200 text-right">${item.lastSellRate ? formatMoney(item.lastSellRate) : "-"}</td>
                     <td class="p-2.5 border border-slate-200 text-right font-bold ${item.totalProfit >= 0 ? "text-emerald-700" : "text-[#e11d6b]"}">${formatMoney(item.totalProfit)}</td>
-                    <td class="p-2.5 border border-slate-200 text-center font-bold text-[#2563eb]">${avail}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-bold text-[#2563eb]">${availText}</td>
                     <td class="p-2.5 border border-slate-200 text-right font-bold text-indigo-800">${formatMoney(val)}</td>
                     <td class="p-2.5 border border-slate-200 text-center"><button onclick='openItemLedger("${item.key.replace(/"/g, "&quot;")}")' class="px-2.5 py-1 rounded bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold">খাতা</button></td>
                 </tr>
@@ -1942,16 +2570,7 @@
             </tr>
         `).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">কোনো কম্পোজ এন্ট্রি নেই</td></tr>`;
 
-        document.getElementById("bankBody").innerHTML = bankEntries.length ? bankEntries.map(b => `
-            <tr>
-                <td class="p-2.5">${b.date}</td>
-                <td class="p-2.5 font-bold">${b.bank}</td>
-                <td class="p-2.5">${b.chequeNo || "-"}</td>
-                <td class="p-2.5 text-center font-bold ${b.flow === "DEPOSIT" ? "text-emerald-700" : "text-[#e11d6b]"}">${b.flow === "DEPOSIT" ? "জমা" : "উত্তোলন"}</td>
-                <td class="p-2.5 text-right font-bold">${formatMoney(b.amount)}</td>
-                <td class="p-2.5 text-center"><button onclick="deleteBankEntry(${b.id})" class="px-2 py-1 rounded bg-[#e11d6b] text-white text-xs font-bold">মুছুন</button></td>
-            </tr>
-        `).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">কোনো ব্যাংক বা চেক লেনদেন নেই</td></tr>`;
+        renderBankSection();
 
         document.getElementById("memoBody").innerHTML = memos.length ? memos.map(m => `
             <tr>
@@ -1966,13 +2585,14 @@
 
         document.getElementById("tradePurchaseBody").innerHTML = purchases.length ? purchases.map(p => {
             const label = p.type === "HARDWARE"
-                ? `${p.customName} [${p.unit}]`
-                : (p.type === "SYNTHETIC" ? `${p.brand} — ${p.customName} (${p.size || ""})` : `${p.brand} — ${p.paintCategory ? `[${p.paintCategory}] ` : ""}${p.subName} (${p.size})`);
+                ? (p.unit ? `${p.customName} [${p.unit}]` : p.customName)
+                : (p.type === "SYNTHETIC" ? `${p.brand} — ${p.customName} (${p.size || ""})${p.unit ? ` [${p.unit}]` : ""}` : `${p.brand} — ${p.paintCategory ? `[${p.paintCategory}] ` : ""}${p.subName} (${p.size})`);
+            const qtyText = p.type === "HARDWARE" ? formatQtyExact(p.qty, p.unit) : `${p.qty}`;
             return `
                 <tr>
                     <td class="p-2">${p.date}</td>
                     <td class="p-2 font-semibold">${label}</td>
-                    <td class="p-2 text-center font-bold">${p.qty}</td>
+                    <td class="p-2 text-center font-bold">${qtyText}</td>
                     <td class="p-2 text-right font-bold">${formatMoney(p.qty * p.rate)}</td>
                 </tr>
             `;
@@ -1980,13 +2600,14 @@
 
         document.getElementById("tradeSalesBody").innerHTML = sales.length ? sales.map(s => {
             const label = s.type === "HARDWARE"
-                ? `${s.customName} [${s.unit}]`
-                : (s.type === "SYNTHETIC" ? `${s.brand} — ${s.customName} (${s.size || ""})` : `${s.brand} — ${s.paintCategory ? `[${s.paintCategory}] ` : ""}${s.subName} (${s.size})`);
+                ? (s.unit ? `${s.customName} [${s.unit}]` : s.customName)
+                : (s.type === "SYNTHETIC" ? `${s.brand} — ${s.customName} (${s.size || ""})${s.unit ? ` [${s.unit}]` : ""}` : `${s.brand} — ${s.paintCategory ? `[${s.paintCategory}] ` : ""}${s.subName} (${s.size})`);
+            const qtyText = s.type === "HARDWARE" ? formatQtyExact(s.qty, s.unit) : `${s.qty}`;
             return `
                 <tr>
                     <td class="p-2">${s.date}</td>
                     <td class="p-2 font-semibold">${label}</td>
-                    <td class="p-2 text-center font-bold">${s.qty}</td>
+                    <td class="p-2 text-center font-bold">${qtyText}</td>
                     <td class="p-2 text-right font-bold">${formatMoney(s.qty * s.sellRate)}</td>
                 </tr>
             `;
@@ -2072,16 +2693,22 @@
             document.getElementById("lblTotalIn").textContent = "মোট ক্রয় (হার্ডওয়্যার)";
             document.getElementById("lblTotalSold").textContent = "মোট বিক্রয় (হার্ডওয়্যার)";
             document.getElementById("lblCurrentStock").textContent = "বর্তমান স্টক (হার্ডওয়্যার)";
+            document.getElementById("lblStockValue").textContent = "হার্ডওয়্যার স্টক ভ্যালু";
+            document.getElementById("lblTotalProfit").textContent = "হার্ডওয়্যার লাভ / ক্ষতি";
         } else if (activeSection === "stock-syn") {
             items = synList.filter(i => activeCompany === "ALL" || i.brand === activeCompany);
             document.getElementById("lblTotalIn").textContent = "মোট ক্রয় (সিন্থেটিক রং)";
             document.getElementById("lblTotalSold").textContent = "মোট বিক্রয় (সিন্থেটিক রং)";
             document.getElementById("lblCurrentStock").textContent = "বর্তমান স্টক (সিন্থেটিক রং)";
+            document.getElementById("lblStockValue").textContent = "সিন্থেটিক স্টক ভ্যালু";
+            document.getElementById("lblTotalProfit").textContent = "সিন্থেটিক লাভ / ক্ষতি";
         } else {
-            items = [...brandList, ...synList, ...hwList].filter(i => activeCompany === "ALL" || i.brand === activeCompany);
-            document.getElementById("lblTotalIn").textContent = "মোট ক্রয় (পাত্র/পিস)";
-            document.getElementById("lblTotalSold").textContent = "মোট বিক্রয় (পাত্র/পিস)";
-            document.getElementById("lblCurrentStock").textContent = "বর্তমান স্টক (পাত্র/পিস)";
+            items = brandList.filter(i => activeCompany === "ALL" || i.brand === activeCompany);
+            document.getElementById("lblTotalIn").textContent = "মোট ক্রয় (ব্র্যান্ড পেইন্ট)";
+            document.getElementById("lblTotalSold").textContent = "মোট বিক্রয় (ব্র্যান্ড পেইন্ট)";
+            document.getElementById("lblCurrentStock").textContent = "বর্তমান স্টক (ব্র্যান্ড পেইন্ট)";
+            document.getElementById("lblStockValue").textContent = "ব্র্যান্ড পেইন্ট স্টক ভ্যালু";
+            document.getElementById("lblTotalProfit").textContent = "ব্র্যান্ড পেইন্ট লাভ / ক্ষতি";
         }
 
         let totalIn = 0, totalSold = 0, currentStock = 0, stockValue = 0, totalProfit = 0;
@@ -2096,9 +2723,9 @@
             totalProfit += Number(item.totalProfit || 0);
         });
 
-        document.getElementById("sumTotalIn").textContent = totalIn;
-        document.getElementById("sumTotalSold").textContent = totalSold;
-        document.getElementById("sumCurrentStock").textContent = currentStock;
+        document.getElementById("sumTotalIn").textContent = Number(totalIn.toFixed(4));
+        document.getElementById("sumTotalSold").textContent = Number(totalSold.toFixed(4));
+        document.getElementById("sumCurrentStock").textContent = Number(currentStock.toFixed(4));
         document.getElementById("sumStockValue").textContent = formatMoney(stockValue);
         document.getElementById("sumTotalProfit").textContent = formatMoney(totalProfit);
     }
