@@ -213,9 +213,14 @@
             </nav>
         </div>
 
-        <div class="p-4 border-t border-slate-700/80 text-xs text-slate-300 space-y-1">
-            <p class="text-white font-semibold">জিরো স্টার্ট মোড</p>
-            <p id="syncStatusText" class="text-[11px] text-sky-200">Supabase + লোকাল সিঙ্ক প্রস্তুত</p>
+        <div class="p-4 border-t border-slate-700/80 text-xs text-slate-300 space-y-2">
+            <div>
+                <p class="text-white font-semibold">জিরো স্টার্ট মোড</p>
+                <p id="syncStatusText" class="text-[11px] text-sky-200">নতুন জিরো হিসাব প্রস্তুত</p>
+            </div>
+            <button type="button" onclick="resetAllPostingsToZero()" class="w-full px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-[#e11d6b] text-pink-200 hover:text-white border border-pink-400/40 font-bold text-[11px] transition">
+                সব পোস্টিং জিরো করুন
+            </button>
         </div>
     </aside>
 
@@ -1135,7 +1140,8 @@
 <script>
     const SUPABASE_URL = "https://wczjbxcnuimbsurdqcei.supabase.co";
     const SUPABASE_KEY = "sb_publishable_mfKqNKrIhGduIq-rWcwEcA_2CChskE3";
-    const STORAGE_KEY = "humayun_traders_full_zero_v12";
+    const SUPABASE_SNAPSHOT_ID = "humayun_traders_stock_board_clean_v1";
+    const STORAGE_KEY = "humayun_traders_full_zero_v13";
 
     let supabaseClient = null;
     try {
@@ -1176,7 +1182,6 @@
         return unitStr ? `${cleanNum} ${unitStr}` : `${cleanNum}`;
     }
 
-    // নামের মধ্যে ঋণ বা লোন শব্দ থাকলে স্বয়ংক্রিয়ভাবে ঋণ অ্যাকাউন্ট হিসেবে চিহ্নিত করবে
     function isLoanAccountNameOrKind(name, kind) {
         if (kind === "LOAN") return true;
         const lower = (name || "").toLowerCase();
@@ -1249,6 +1254,22 @@
         brands = merged;
     }
 
+    function purgeLegacyLocalStorage() {
+        const oldKeys = [
+            "humayun_traders_full_zero_v12",
+            "humayun_traders_full_zero_v11",
+            "humayun_traders_full_zero_v10",
+            "humayun_traders_full_zero_v9",
+            "humayun_traders_full_zero_v8",
+            "humayun_traders_full_zero_v7",
+            "humayun_traders_full_zero_v6",
+            "humayun_traders_full_zero_v5"
+        ];
+        oldKeys.forEach(k => {
+            try { localStorage.removeItem(k); } catch (e) {}
+        });
+    }
+
     async function saveData() {
         normalizeBrands();
         const payload = {
@@ -1270,7 +1291,7 @@
                 await supabaseClient
                     .from("erp_snapshots")
                     .upsert({
-                        id: "humayun_traders_stock_board",
+                        id: SUPABASE_SNAPSHOT_ID,
                         updated_at: new Date().toISOString(),
                         payload
                     });
@@ -1281,16 +1302,31 @@
         }
     }
 
+    async function resetAllPostingsToZero() {
+        if (!confirm("সব পোস্টিং (ক্রয়, বিক্রয়, কম্পোজ, ব্যাংক/ঋণ, মেমো, পার্টি, খরচ) একেবারে জিরো করতে চান?")) return;
+        brands = [...DEFAULT_COMPANIES];
+        purchases = [];
+        sales = [];
+        composes = [];
+        bankEntries = [];
+        memos = [];
+        partyEntries = [];
+        expenseEntries = [];
+        activeCompany = "ALL";
+        currentPage = 1;
+        clearBankError();
+        purgeLegacyLocalStorage();
+        await saveData();
+        selectCompany("ALL");
+        renderAll();
+        showToast("সব পোস্টিং জিরো করা হয়েছে!");
+    }
+
     async function loadData() {
+        purgeLegacyLocalStorage();
+
         try {
-            const raw = localStorage.getItem(STORAGE_KEY)
-                || localStorage.getItem("humayun_traders_full_zero_v11")
-                || localStorage.getItem("humayun_traders_full_zero_v10")
-                || localStorage.getItem("humayun_traders_full_zero_v9")
-                || localStorage.getItem("humayun_traders_full_zero_v8")
-                || localStorage.getItem("humayun_traders_full_zero_v7")
-                || localStorage.getItem("humayun_traders_full_zero_v6")
-                || localStorage.getItem("humayun_traders_full_zero_v5");
+            const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 const p = JSON.parse(raw);
                 brands = Array.isArray(p.brands) ? p.brands : [...DEFAULT_COMPANIES];
@@ -1309,7 +1345,7 @@
                 const { data, error } = await supabaseClient
                     .from("erp_snapshots")
                     .select("payload")
-                    .eq("id", "humayun_traders_stock_board")
+                    .eq("id", SUPABASE_SNAPSHOT_ID)
                     .maybeSingle();
                 if (!error && data && data.payload) {
                     const p = data.payload;
@@ -1321,7 +1357,7 @@
                     memos = Array.isArray(p.memos) ? p.memos : [];
                     partyEntries = Array.isArray(p.partyEntries) ? p.partyEntries : [];
                     expenseEntries = Array.isArray(p.expenseEntries) ? p.expenseEntries : [];
-                    document.getElementById("syncStatusText").textContent = "Supabase ক্লাউড সিঙ্ক সক্রিয়";
+                    document.getElementById("syncStatusText").textContent = "Supabase জিরো সিঙ্ক সক্রিয়";
                 }
             } catch (e) {}
         }
@@ -2085,7 +2121,6 @@
         return ledgers;
     }
 
-    // প্রস্তাবিত লেনদেন দিলে কোনো সাধারণ অ্যাকাউন্টের ব্যালেন্স মাইনাস হচ্ছে কি না যাচাই
     function checkWouldGoNegative(candidateEntries) {
         const ledgers = getBankLedgers(candidateEntries);
         for (const bName of Object.keys(ledgers)) {
@@ -2170,7 +2205,7 @@
         } else {
             cardsWrap.innerHTML = `
                 <div class="col-span-full p-3.5 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 text-center">
-                    কোনো লেনদেন এন্ট্রি নেই। সাধারণ ব্যাংকে ব্যালেন্সের চেয়ে বেশি উত্তোলন দিলে ইরর দেখাবে, আর ঋণ/লোন অ্যাকাউন্ট হলে মাইনাস/ঋণ সমন্বয় করা যাবে।
+                    কোনো লেনদেন এন্ট্রি নেই (জিরো)। সাধারণ ব্যাংকে ব্যালেন্সের চেয়ে বেশি উত্তোলন দিলে ইরর দেখাবে, আর ঋণ/লোন অ্যাকাউন্ট হলে মাইনাস/ঋণ সমন্বয় করা যাবে।
                 </div>
             `;
         }
